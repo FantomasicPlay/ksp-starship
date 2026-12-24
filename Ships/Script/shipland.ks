@@ -4,10 +4,19 @@ local SLP is lexicon(
     "hTurn", 5450, "hz2", 1500, "za", 1300, "tn", 12, "vf", 3, "zw", 300, "cap", 1.2, "sm", 1, "ye", 1, "ym", 1, "tm", 5, "yh", 2, "pr", 0.6, "he", 850, "hIgn", 710, "d0", 195, "px", 1, "tx", 6, "lx", 0.3, "ds", 0, "zc", 50, "zg", 90, "tg", 5, "lv", 0.06, "lp", 0.3, "th", 46, "tu", -10, "pv", 1, "ex", 9, "aw", 1.5, "am", 58, "vz", 12, "td", 12, "zh", 20, "dl", 10, "km", 4, "zs", 2800, "sg", 10, "cl", 0.1, "xc", -9, "zx", 2300, "zl", 1300, "hz", 250,
     "back", 9, "tfl", 5.8, "kf", 0.3, "mix", 0.75, "tf", 0.6, "ton", 5, "to2", 7.5, "hv", 0.8, "t0", 0.5, "pp", 2.4, "wc", 2.4, "tb", 3, "ta", 0.3, "k3", 0.276, "k2", 0.193, "lag", 3.05, "ii", 0.3, "kg", 0.6, "lg", 0.4, "ag", 2.2, "ts", 7, "yl", 25, "yh2", 25, "yw", 0.4, "vm", 8, "t1", 0.2, "t2", 0.4,
     "lim", 0.45, "ls", 0.3, "sk", 0.5, "c2", 1.7, "zb", 38, "b1", 1.6, "b2", 2.8, "b3", 11.7, "v2", 26, "vb", 14, "v3", 14.5, "sl", 0.4, "tfr", 7, "tc", 0.5,
-    "zarm", 130, "va", 7, "co", 2.5, "z1", -1, "thrust", 613, "railAlong", 10.457, "railSide", 0.1, "railDown", 5.876, "railUp", 0.642, "sb", 0, "armRot", 8.2).
+    "zarm", 130, "va", 7, "co", 2.5, "z1", -1, "thrust", 613, "railAlong", 10.457, "railSide", 0.1, "railDown", 5.876, "railUp", 0.642, "sb", 0, "armRot", 8.2, "one", 0, "sw", 0.9, "vk", 1, "rcs", 0, "cu", 7.5, "xo", 0, "tr", 0, "te", 2, "tc2", 0).
 
 local SLCD is list(5, 6.8, 12.3, 21.2, 33.3, 48.2, 65.5, 84.6, 100, 105.7, 111.3, 117, 123.1, 129.1, 135.2, 139.1, 134.9, 132.7, 131).
 local SLCL is list(0, 40, 78.5, 113.9, 145, 170.5, 189.4, 201.1, 205, 204.7, 204.3, 204, 166.6, 129.3, 91.9, 54.4, 16.6, 5, 0).
+local slK is 1.
+if body:radius > 5000000 {
+    set slK to 1.6.
+    set SLCD to list(12.7, 17.3, 31.3, 53.9, 84.6, 122.1, 164.6, 207.9, 240.2, 251.2, 263.8, 276.7, 290.7, 304.4, 318.5, 327.3, 317.1, 311.6, 307.4).
+    set SLCL to list(0, 102.4, 201, 291.6, 371.2, 436.5, 484.9, 514.8, 524.8, 524, 523, 522.2, 426.5, 331, 235.3, 139.3, 42.5, 12.8, 0).
+    local rl is lexicon("thrust", 2451.66, "one", 1, "rcs", 1, "vk", 0.93, "k3", 0.322, "k2", 0.225, "tf", 0.4, "railAlong", 16.731, "railSide", 0.16, "railDown", 9.402, "railUp", 1.027,
+        "zarm", 208, "zc", 80, "zh", 32, "zg", 120, "xc", -14.4, "d0", 360, "cu", 2.5, "xo", 3, "tr", 1, "te", 7, "tc2", 0.4).
+    for key in rl:keys { set SLP[key] to rl[key]. }
+}
 local SLTILT is list(0, -0.8, -1.8, -2.8, -4.6, -5.8, -6, -6, -5.2, -4.2, -3.2, -1.4, 1.4, 4.4, 7.4, 10.4, 12.6, 14.6, 15.8, 16.8, 17.8, 18).
 local SLARC is list(list(), list(), list(), list(), list(), list()).
 local SLPROF is list(list(), list(), list(), list()).
@@ -149,6 +158,11 @@ function slGains {
     set steeringmanager:maxstoppingtime to stopT.
 }
 
+function slJets {
+    parameter want.
+    set rcs to want.
+}
+
 function slFlaps {
     parameter flapList, fwd, aft, auth.
     from { local i is 0. } until i > 3 step { set i to i + 1. } do {
@@ -196,7 +210,7 @@ function shipLand {
             if m1:hasfield("current extension") { set ext to m1:getfield("current extension"):tostring:tonumber(0). }
             if m9:hasfield("current landing rail extension") { set up1 to m9:getfield("current landing rail extension"):tostring:tonumber(0) / 100. }
         }
-        set drop to SLP["railDown"] + 0.9958 * ext - SLP["railUp"] * up1.
+        set drop to SLP["railDown"] + 0.9958 * slK * ext - SLP["railUp"] * up1.
     }
     readArms().
     slTables().
@@ -243,7 +257,7 @@ function shipLand {
             set upv to (root - body:position):normalized.
             local nr is vxcl(upv, north:vector):normalized.
             local ea is vcrs(upv, nr).
-            set chopAt to root + ea * 0.861 + nr * 13.178 + upv * 76.955.
+            set chopAt to root + (ea * 0.861 + nr * 13.178 + upv * 76.955) * slK.
             set ax to -(ea * 0.503 + nr * 21.006):normalized.
         }
         set sy to vcrs(upv, ax).
@@ -292,6 +306,9 @@ function shipLand {
     local gs is 0.
     local pushX is 0.
     local pushS is 0.
+    local biasX is 0.
+    local biasS is 0.
+    local oneAt is -1.
     local upT is -1.
     local trim is v(0, 0, 0).
     local phP is 0.
@@ -324,6 +341,7 @@ function shipLand {
     local nRate is v(0, 0, 0).
 
     slFlaps(flapList, 56, 60, 35).
+    if SLP["rcs"] = 1 { slJets(true). }
     steeringmanager:resetpids().
     slGains(SLP["kg"], 1, 3).
     set slSteer to facing.
@@ -361,22 +379,22 @@ function shipLand {
             }
             if z > SLP["hIgn"] + 90 {
                 local far is z > SLP["hz2"].
-                local tt is max(6, (z - SLP["he"]) / 94).
+                local tt is max(6, (z - SLP["he"]) / (94 * SLP["vk"])).
                 local dsNow is SLP["ds"].
                 if not live { set dsNow to dsNow - SLP["dl"]. }
-                local dx is -SLP["d0"] - px - SLP["vf"] * (SLP["he"] - SLP["hIgn"]) / 92.
+                local dx is -SLP["d0"] - px - SLP["vf"] * (SLP["he"] - SLP["hIgn"]) / (92 * SLP["vk"]).
                 if far {
-                    set tt to max(SLP["tn"], (z - SLP["za"]) / 98).
-                    set dx to dx - SLP["vf"] * max(0, min(z - 98 * SLP["tn"], SLP["za"]) - SLP["he"]) / 94.
+                    set tt to max(SLP["tn"], (z - SLP["za"]) / (98 * SLP["vk"])).
+                    set dx to dx - SLP["vf"] * max(0, min(z - 98 * SLP["vk"] * SLP["tn"], SLP["za"]) - SLP["he"]) / (94 * SLP["vk"]).
                 }
                 local ts is tt.
-                if z > SLP["zs"] + 98 * SLP["tn"] { set ts to (z - SLP["zs"]) / 98. }
+                if z > SLP["zs"] + 98 * SLP["vk"] * SLP["tn"] { set ts to (z - SLP["zs"]) / (98 * SLP["vk"]). }
                 else if far { set ts to SLP["tn"]. }
                 local pv is SLP["pv"].
                 set wantX to 6 * (dx - vx * pv) / tt ^ 2 - (4 * (vx + axF * pv) + 2 * SLP["vf"]) / tt.
                 set wantS to -6 * (ps + dsNow + vs * pv) / ts ^ 2 - 4 * (vs + asF * pv) / ts.
                 local wm is sqrt(wantX ^ 2 + wantS ^ 2).
-                local cap is SLP["cap"] + (7.5 - SLP["cap"]) * slLimit((z - SLP["za"]) / 1200, 0, 1).
+                local cap is SLP["cap"] + (SLP["cu"] - SLP["cap"]) * slLimit((z - SLP["za"]) / 1200, 0, 1).
                 if wm > cap {
                     set wantX to wantX * cap / wm.
                     set wantS to wantS * cap / wm.
@@ -484,6 +502,13 @@ function shipLand {
             if n = 0 { left:activate. set n to 1. }
             else if n = 1 and te > SLP["t1"] and te < 2 { right:activate. set n to 2. }
             else if n = 2 and te > SLP["t2"] and te < 2 { top:activate. set n to 3. }
+            else if SLP["one"] = 1 {
+                if n = 3 and te > SLP["ton"] and nh > 0.9 and need / nh < SLP["sw"] * one {
+                    left:shutdown.
+                    right:shutdown.
+                    set n to 1.
+                }
+            }
             else if n = 3 and down < SLP["v3"] and need / nh < 1.8 * one {
                 top:shutdown.
                 set n to 2.
@@ -499,10 +524,10 @@ function shipLand {
 
             set nRate to nRate + ((facing:forevector - nPrev) / dt - nRate) * min(1, dt / 0.1).
             set nPrev to facing:forevector.
-            local cx is px + 6 * nx.
-            local cs is ps + 6 * ns.
-            local cvx is vx + 6 * vdot(nRate, ax).
-            local cvs is vs + 6 * vdot(nRate, sy).
+            local cx is px + SLP["xo"] + 6 * slK * nx.
+            local cs is ps + 6 * slK * ns.
+            local cvx is vx + 6 * slK * vdot(nRate, ax).
+            local cvs is vs + 6 * slK * vdot(nRate, sy).
             set pushX to pushX + (air[0] - pushX) * min(1, dt / 0.4).
             set pushS to pushS + (air[1] - pushS) * min(1, dt / 0.4).
             local along is -need * tan(SLP["back"]).
@@ -511,10 +536,17 @@ function shipLand {
             local tx is max(slTime(cx, cvx, max(SLP["tx"], SLP["tg"]), am), slStop(cx, cvx)).
             local pa is SLP["px"].
             local pr is SLP["pr"].
-            local fx is vdot(facing:forevector, ax) * n * one * slThr.
-            local fs is vdot(facing:forevector, sy) * n * one * slThr.
+            local fx is vdot(facing:forevector + trim * SLP["tr"], ax) * n * one * slThr.
+            local fs is vdot(facing:forevector + trim * SLP["tr"], sy) * n * one * slThr.
+            if SLP["tc2"] > 0 and n = 1 and te > SLP["ton"] and nh > 0.9 {
+                if oneAt < 0 { set oneAt to te. }
+                if te > oneAt + 1.5 {
+                    set biasX to slLimit(biasX + ((vx - vxPrev) / dt - fx - pushX - biasX) * min(1, dt / SLP["te"]), -SLP["tc2"], SLP["tc2"]).
+                    set biasS to slLimit(biasS + ((vs - vsPrev) / dt - fs - pushS - biasS) * min(1, dt / SLP["te"]), -SLP["tc2"], SLP["tc2"]).
+                }
+            }
             if te > SLP["ton"] {
-                set along to -6 * (cx + cvx * pa + fx * pa ^ 2 / 2) / tx ^ 2 - 4 * (cvx + fx * pa) / tx - pushX.
+                set along to -6 * (cx + cvx * pa + fx * pa ^ 2 / 2) / tx ^ 2 - 4 * (cvx + fx * pa) / tx - pushX - biasX.
                 if te < SLP["to2"] and cx < 0 and cvx > 0 {
                     set along to min(along, -need * tan(SLP["back"]) * slLimit(cvx ^ 2 / max(1, -2 * cx) - SLP["hv"], 0, 1)).
                 }
@@ -527,7 +559,7 @@ function shipLand {
                 set lz to SLP["lv"].
             }
             set along to slLimit(along, -lm * pull, lm * pull).
-            local side is -6 * (cs + cvs * pr + fs * pr ^ 2 / 2) / tq ^ 2 - 4 * (cvs + fs * pr) / tq - pushS.
+            local side is -6 * (cs + cvs * pr + fs * pr ^ 2 / 2) / tq ^ 2 - 4 * (cvs + fs * pr) / tq - pushS - biasS.
             if upT < 0 and nh > 0.9 { set upT to now. }
             local soft is 0.
             if upT > 0 { set soft to min(1, (now - upT) / 2). }
@@ -567,6 +599,7 @@ function shipLand {
                 set sdP to sdP + sdR * dt.
             }
             local mid is left:position.
+            if SLP["one"] = 1 and n = 1 { set mid to top:position. }
             if n > 1 { set mid to mid + right:position * slLimit((z1 - SLP["z1"]) / 1.1, 0, 1). }
             if n > 2 { set mid to mid + top:position. }
             local off is vxcl(facing:forevector, -mid:normalized).
@@ -598,6 +631,7 @@ function shipLand {
             if push > 100 and not raw {
                 set raw to true.
                 sas off.
+                if SLP["rcs"] = 1 { slJets(false). }
                 unlock steering.
             }
             if raw {
@@ -637,7 +671,7 @@ function shipLand {
             else if z <= 0 or (z < 0.6 and down < 0.1) {
                 set tOff to now.
                 right:shutdown.
-                top:shutdown.
+                if SLP["one"] = 0 { top:shutdown. }
                 set n to 1.
                 set phase to "CAUGHT".
                 print "SHIPLAND TOUCH v " + round(down, 2) + " along " + round(px, 2) + " side " + round(ps, 2) + " tilt " + round(vang(upv, facing:forevector), 1).

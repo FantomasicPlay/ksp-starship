@@ -619,6 +619,7 @@ set LandFlareTime to 9.
 set LandAimOut to 60.
 set LandFlareLead to 0.8.
 set LandFlareGain to 1.
+set LandFlareMax to 1.2.
 set LandTiltEnd to 0.5.
 set LandSlideTime to 25.
 set LandMidAlt to 480.
@@ -640,6 +641,21 @@ set LandTiltMax to 16.
 set LandTiltMin to 11.
 set LandTiltCatch to 2.5.
 set LandTiltSlope to 0.06.
+set LandThr to 1.
+set LandThrMin to 0.33.
+set LandBurnFloor to 750.
+set LandTrackTime to 1.5.
+set LandReach to 2.4.
+set LandSmoothSpeed to 0.
+set LandGoMin to 11.4.
+set LandGoLead to 1.6.
+set LandJerkLead to 0.7.
+set LandJerkMax to 1.8.
+set LandLiftLoss to 6.
+set LandAccTau to 0.25.
+set LandAcc to v(0,0,0).
+set LandAccVel to v(0,0,0).
+set LandAccLast to 0.
 set ArmAimAlt to 140.
 set ArmAimMaxOffset to 4.
 set ArmNeutral to 8.4.
@@ -1291,7 +1307,32 @@ if BoosterType:contains("Block3") {
     if FNBBooster set LngCtrlPID:setpoint to LngCtrlPID:setpoint*0.55.
     else set LngCtrlPID:setpoint to LngCtrlPID:setpoint*1.1*Scale.
     set maxAoA to 17.
-    set BoosterGlideDistance to BoosterGlideDistance * 1.8.
+    if RSS {
+        set BoosterGlideDistance to 1600.
+        set LandThr to 0.3.
+        set LandThrMin to 0.267.
+        set LandBurnFloor to 1090.
+        set LandReach to 3.2.
+        set LandSlowAlt to 415.
+        set LandSlowSpeed to 52.5.
+        set LandMidAlt to 415.
+        set LandMidSpeed to 52.5.
+        set LandLead to 2.
+        set LandTrackTime to 1.
+        set LandSlideAcc to 0.9.
+        set LandFlareTime to 11.7.
+        set LandFlareMax to 2.7.
+        set LandTiltMin to 15.
+        set LandTiltMax to 15.
+        set LandTiltCatch to 5.
+        set LandLatDecel to 1.5.
+        set LandPosTime to 2.8.
+        set LandVelTime to 1.75.
+        set LandSlideTime to 24.
+        set LandSmoothSpeed to 54.
+        set LandAimOut to 40.
+    }
+    else set BoosterGlideDistance to BoosterGlideDistance * 1.8.
     set Block3PollTime to 10.
     set BoosterGlideFactor to BoosterGlideFactor * 0.85.
 } else 
@@ -2926,7 +2967,7 @@ function Boostback {
     if not BoosterSingleEngines MidGimbMod:doaction("free gimbal", true).
     if not BoosterSingleEngines and Block3Cluster Mid2GimbMod:doaction("free gimbal", true).
     if not BoosterSingleEngines CtrGimbMod:doaction("free gimbal", true).
-    lock throttle to max(0.33,LandingThrottle()).
+    lock throttle to LandThr*max(LandThrMin,LandingThrottle()).
 
     if BoosterSingleEngines {
         set x to 1.
@@ -3146,12 +3187,12 @@ function Boostback {
         }
     }
 
-    when airspeed < MidShutdownSpeed + 4*Scale then { 
+    when airspeed < MidShutdownSpeed + 4*Scale and (not RSS or time:seconds > LandingBurnTime + 0.6) then { 
         set MiddleEnginesShutdown to true.
         set MidShutSpeed to airspeed.
         set ShutdownTime to time:seconds.
 
-        if ErrorVector:mag > 2.4 * BoosterHeight and GfC and not cAbort {
+        if ErrorVector:mag > LandReach * BoosterHeight and GfC and not cAbort {
             HUDTEXT("Mechazilla out of range..", 10, 2, 20, red, false).
             HUDTEXT("Abort! Landing somewhere else..", 10, 2, 20, red, false).
             set cAbort to true.
@@ -3372,11 +3413,14 @@ function Boostback {
         lock throttle to CatchHoldThrottle().
     }
     else if not RSS lock throttle to max(startThrottle - (time:seconds-throttleTime)/4,0.4).
-    else lock throttle to max(startThrottle - (time:seconds-throttleTime)/6,0.2).
+    else {
+        set startThrottle to throttle.
+        lock throttle to max(startThrottle - (time:seconds-throttleTime)/20,0.2*LandThr).
+    }
     wait 0.
     when not ArmsCloseSent and vAng(up:vector,facing:forevector) < 0.5 and angularVel:mag < 0.01 and (time:seconds-throttleTime) > 2 and verticalSpeed > -0.4 then  {
         if not RSS lock throttle to 0.4 - (time:seconds-throttleTime)/4.
-        else lock throttle to 0.2 - (time:seconds-throttleTime)/6.
+        else lock throttle to max(0, 0.2*LandThr - (time:seconds-throttleTime)/20).
     }
     until (ArmsCloseSent and CatchHoldEnd > 0 and time:seconds > CatchHoldEnd + 1.2) or (not ArmsCloseSent and ship:control:pilotmainthrottle < 0.2 and vAng(up:vector,facing:forevector) < 0.6 and angularVel:mag < 0.01 and verticalSpeed > -0.5) or vAng(up:vector, facing:forevector) > 42 or (not ArmsCloseSent and angularVel:mag < 0.02 and ship:control:pilotmainthrottle < 0.04 and verticalSpeed > -0.5) or (time:seconds - throttleTime > 8 and verticalSpeed > -0.5) {
         clearScreen.
@@ -3396,10 +3440,13 @@ function Boostback {
 
     if GfC {
         set ship:control:translation to v(0, 0, 0).
-        unlock steering.
         lock throttle to 0.
         set ship:control:pilotmainthrottle to 0.
-        rcs off.
+        if RSS and ArmsCloseSent CatchRollHold(20).
+        else {
+            unlock steering.
+            rcs off.
+        }
         clearscreen.
         print "Booster Landed!".
         set BoosterLanded to true.
@@ -3501,6 +3548,10 @@ function Boostback {
 
     if ship:partsnamed("FNB.BL1.BOOSTERLOX"):length = 0 and ship:partsnamed("FNB.BL3.BOOSTERLOX"):length = 0 BoosterCore:shutdown.
     else for vent in DumpVents if not vent:istype("Boolean") vent:doaction("shutdown engine", true).
+    if RSS and ArmsCloseSent {
+        unlock steering.
+        rcs off.
+    }
 
     HUDTEXT("Booster may now be recovered!", 10, 2, 20, green, false).
     clearscreen.
@@ -3592,6 +3643,8 @@ FUNCTION SteeringCorrections {
                 set RTeff to RaptorThrustLive.
                 set RT3eff to RaptorThrustLive.
             }
+            set RTeff to RTeff * LandThr.
+            set RT3eff to RT3eff * LandThr.
             if LandingBurnStarted and BoosterSingleEngines and Bl3LndProf {
                 set maxDecel to max((ActiveRC * RTeff / ship:mass) - 9.805, 0.00001).
                 set maxDecel5 to max((min(ActiveRC,5) * RT3eff / ship:mass) - 9.805, 0.00001).
@@ -3664,6 +3717,12 @@ FUNCTION SteeringCorrections {
                         set ReqDecel to (max(LandSlowSpeed,airspeed)^2 - LandSlowSpeed^2)/(2*max(1, RadarAlt - LandSlowAlt*Scale)).
                     else
                         set ReqDecel to (max(TouchdownSpeed,airspeed)^2 - TouchdownSpeed^2)/(2*max(0.1, RadarAlt - 2.0*Scale)).
+                    if RSS and RadarAlt < LandSlowAlt*Scale {
+                        local trackAcc is (LandSlowSpeed^2 - TouchdownSpeed^2)/(2*(LandSlowAlt - 2)*Scale).
+                        local trackSpd is sqrt(TouchdownSpeed^2 + 2*trackAcc*max(0, RadarAlt - 2*Scale)).
+                        if RadarAlt < 2*Scale set trackAcc to 0.
+                        set ReqDecel to max(-3, trackAcc + (-verticalSpeed - trackSpd)/LandTrackTime).
+                    }
                     set landingRatio to (ReqDecel + 9.805) / ((maxDecel5 + 9.805) * cos(vang(facing:forevector, up:vector))).
                 }
                 else {
@@ -3728,10 +3787,10 @@ FUNCTION SteeringCorrections {
 
         if not LandingBurnStarted {
             if Bl3LndProf {
-                set LandingBurnAlt to min(max(750 + airspeed*IgnitionTime, max(TotalstopDist, TargetMidShutdown)*cos(vang(-velocity:surface, up:vector)) + airspeed*IgnitionTime) , 7000).
+                set LandingBurnAlt to min(max(LandBurnFloor + airspeed*IgnitionTime, max(TotalstopDist, TargetMidShutdown)*cos(vang(-velocity:surface, up:vector)) + airspeed*IgnitionTime) , 7000).
             }
             else {
-                set LandingBurnAlt to min(max(750 + airspeed*IgnitionTime, TotalstopDist*cos(vang(-velocity:surface, up:vector)) + airspeed*IgnitionTime) , 7000).
+                set LandingBurnAlt to min(max(LandBurnFloor + airspeed*IgnitionTime, TotalstopDist*cos(vang(-velocity:surface, up:vector)) + airspeed*IgnitionTime) , 7000).
             }
         }
 
@@ -3806,10 +3865,27 @@ function CatchHoldThrottle {
 }
 
 
+function CatchRollHold {
+    parameter tMax.
+    local tStart is time:seconds.
+    local tCalm is tStart.
+    set steeringManager:rollcontrolanglerange to 180.
+    set steeringManager:rolltorquefactor to 1.
+    lock steering to lookDirUp(facing:forevector, RollVector).
+    rcs on.
+    until time:seconds > tStart + tMax or time:seconds > tCalm + 2 {
+        if abs(steeringManager:rollerror) > 2 or angularVel:mag > 0.02 { set tCalm to time:seconds. }
+        LogBoosterFlightData().
+        wait 0.1.
+    }
+}
+
+
 function LandingThrottle {
-    set minThrottle to 0.33.
-    set thro to max(0.33, landingRatio).
+    set minThrottle to LandThrMin.
+    set thro to max(LandThrMin, landingRatio).
     if verticalSpeed > -5 and (RadarAlt < LandSoftAlt*Scale or downToThree) set thro to minThrottle * min(min(3,landingRatio/0.33),verticalSpeed/(CatchVS*1.5)).
+    if RSS and verticalSpeed > -5 and RadarAlt < LandSoftAlt*Scale set thro to landingRatio * verticalSpeed/(CatchVS*1.5).
     if verticalSpeed > CatchVS*1.5 set thro to minThrottle.
     if thro < 0.24 set thro to 0.24.
     if thro > 1 {
@@ -3835,6 +3911,13 @@ function LandingGuidance {
 
     set TargetError to vxcl(upv, CatchPos - BoosterCore:position).
     local vh is vxcl(upv, velocity:surface).
+    local accDt is time:seconds - LandAccLast.
+    if accDt > 0.04 {
+        if accDt > 0.6 set LandAcc to v(0,0,0).
+        else set LandAcc to LandAcc + min(1, accDt/LandAccTau)*((vh - LandAccVel)/accDt - LandAcc).
+        set LandAccVel to vh.
+        set LandAccLast to time:seconds.
+    }
 
     local aThr is max(15, throttle * ship:availablethrust / ship:mass).
     local aAero is min(0.6*aThr, LandLiftCoeff * ship:q * constant:atmtokpa).
@@ -3850,7 +3933,7 @@ function LandingGuidance {
     local flareK is 4*LandSlideAcc/LandFlareTime^2.
     if slideTime > LandFlareTime + 1 {
         local flareRef is flareK*(LandFlareTime^4/12 + LandFlareTime^3/6*(slideTime - LandFlareTime)).
-        set LandFlareGain to max(0.3, min(1.2, -vDot(TargetError, hdg)/flareRef)).
+        set LandFlareGain to max(0.3, min(LandFlareMax, -vDot(TargetError, hdg)/flareRef)).
     }
     set flareK to flareK*LandFlareGain.
     local slideAcc is flareK*flareT*(LandFlareTime - flareT).
@@ -3867,6 +3950,14 @@ function LandingGuidance {
     local flareF is max(0, min(slideTime - LandFlareLead, LandFlareTime)).
     set aCmd to aCmd + flareK*flareF*(LandFlareTime - flareF)*hdg + LandSideInt*sideDir.
     local tiltVec is (aCmd - aAero*retroH) / (aThr - aAero).
+    if MiddleEnginesShutdown and airspeed < LandSmoothSpeed {
+        local tGo is max(LandGoMin, slideTime - LandGoLead).
+        local jerkVec is 60/tGo^3*TargetError - 36/tGo^2*vh - 9/tGo*LandAcc.
+        if jerkVec:mag > LandJerkMax set jerkVec to jerkVec:normalized*LandJerkMax.
+        local qKpa is ship:q * constant:atmtokpa.
+        local tiltEff is max(0.4*aThr, aThr - LandLiftLoss*qKpa/(1 + qKpa/4)).
+        set tiltVec to noseH/max(0.5, vDot(facing:forevector, upv)) + jerkVec*LandJerkLead/tiltEff.
+    }
     local tiltMax is tan(min(LandTiltMax, LandTiltMin + LandTiltSlope*max(0, RadarAlt))).
     if LandingPhase() = 4 {
         local tiltSide is max(-tan(LandTiltCatch), min(tan(LandTiltCatch), vDot(tiltVec, sideDir))).
@@ -4147,7 +4238,7 @@ function LogBoosterFlightData {
 
     if PrevLogTime = 0 {
         set PrevLogTime to time:seconds.
-        LOG "MET,Phase,RadarAlt,Alt,VSpd,Airspeed,DistToTgt_km,LngErr,LatErr,AoA,Throttle,Mass_t,SteerErr,RollErr,RollFrozen,TopVsUp,CmdTopVsUp,FlipCmd,EngAct,EngMask,LF,LFCutoff,EvMaxQ,EvSep,EvSeco,EvLand,LiftoffMass_t,LiftoffTWR,ArmAngle,ArmSpeed,BoosterRot,LandingBurnAlt,TotalstopDist,TargetMidShutdown,MidShutdownSpeed,ReqDecel,LandingRatio,RaptorkN,MaxDecel,MaxDecel5,GS,LngSet,LngCtrl,LatCtrl,LngMaxOut,TgtErr,NoseVsTgt,PredGS,TgtAlong,TgtSide,ArmsClosed,RotRate,Scale,GlideD,BoostH,Ox,OxPct,HdgFix,HdgAz,RotAct,EngAlong,EngSide,CoreAlong,CoreSide,HingeDist,HingeAng,VelAlong,VelSide,TiltAlong,TiltSide,LagAlong,LagSide,AngVel" to "0:/BoosterFlightData.csv".
+        LOG "MET,Phase,RadarAlt,Alt,VSpd,Airspeed,DistToTgt_km,LngErr,LatErr,AoA,Throttle,Mass_t,SteerErr,RollErr,RollFrozen,TopVsUp,CmdTopVsUp,FlipCmd,EngAct,EngMask,LF,LFCutoff,EvMaxQ,EvSep,EvSeco,EvLand,LiftoffMass_t,LiftoffTWR,ArmAngle,ArmSpeed,BoosterRot,LandingBurnAlt,TotalstopDist,TargetMidShutdown,MidShutdownSpeed,ReqDecel,LandingRatio,RaptorkN,MaxDecel,MaxDecel5,GS,LngSet,LngCtrl,LatCtrl,LngMaxOut,TgtErr,NoseVsTgt,PredGS,TgtAlong,TgtSide,ArmsClosed,RotRate,Scale,GlideD,BoostH,Ox,OxPct,HdgFix,HdgAz,RotAct,EngAlong,EngSide,CoreAlong,CoreSide,HingeDist,HingeAng,VelAlong,VelSide,TiltAlong,TiltSide,LagAlong,LagSide,AngVel,Rcs,GimPitch,GimYaw" to "0:/BoosterFlightData.csv".
         return.
     }
     local logStep is 0.5.
@@ -4297,6 +4388,13 @@ function LogBoosterFlightData {
         }
     }
 
+    local gimP is 0.
+    local gimY is 0.
+    if BoosterEngines:length > 0 and BoosterEngines[0]:hassuffix("hasgimbal") and BoosterEngines[0]:hasgimbal {
+        set gimP to round(BoosterEngines[0]:gimbal:pitchangle, 3).
+        set gimY to round(BoosterEngines[0]:gimbal:yawangle, 3).
+    }
+
     LOG (round(met, 1)
         + "," + oPhase
         + "," + round(RadarAlt)
@@ -4369,7 +4467,10 @@ function LogBoosterFlightData {
         + "," + tlsd
         + "," + lgal
         + "," + lgsd
-        + "," + round(angularVel:mag, 3)) to "0:/BoosterFlightData.csv".
+        + "," + round(angularVel:mag, 3)
+        + "," + (choose 1 if rcs else 0)
+        + "," + gimP
+        + "," + gimY) to "0:/BoosterFlightData.csv".
 }
 
 

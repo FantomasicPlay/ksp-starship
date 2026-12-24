@@ -8,12 +8,10 @@ global SwWin is 0.
 global SwMini is 0.
 when time:seconds > SwAlive then {
     set SwAlive to time:seconds + 1.
-    if not SwOn {
-        for pt in ship:modulesnamed("kOSProcessor") {
-            if pt:volume:name = "watchdog" { pt:connection:sendmessage("ping"). }
-        }
+    for pt in ship:modulesnamed("kOSProcessor") {
+        if pt:volume:name = "watchdog" { pt:connection:sendmessage("ping"). }
     }
-    return not SwOn.
+    return true.
 }
 
 function SwPut {

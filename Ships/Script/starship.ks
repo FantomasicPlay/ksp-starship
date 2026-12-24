@@ -684,6 +684,7 @@ set steeringmanager:rolltorquefactor to 0.75.
 
 set startup to false.
 set OwnEntryLoaded to false.
+set OwnWhy to "".
 set SwHave to false.
 set SwOn to false.
 set OwnEntryBusy to false.
@@ -7571,8 +7572,15 @@ set landbutton:ontoggle to {
                                 set message2:style:textcolor to white.
                                 if OwnEntryReady() {
                                     set config:ipu to 2000.
-                                    set OwnBurn to seDeorbit().
+                                    set cancelconfirmed to false.
+                                    InhibitButtons(1, 1, 0).
+                                    set OwnBurn to seDeorbit(OwnWait@).
+                                    InhibitButtons(1, 1, 1).
                                     set config:ipu to CPUSPEED.
+                                    if cancelconfirmed {
+                                        ClearInterfaceAndSteering().
+                                        return.
+                                    }
                                     LogToFile("Own De-Orbit: pro " + round(OwnBurn[1], 1) + " nrm " + round(OwnBurn[2], 1) + " miss " + round(OwnBurn[3])).
                                     if OwnBurn[0] > 0 and OwnBurn[3] < 90000 {
                                         ShowHomePage().
@@ -12609,21 +12617,58 @@ function LandwithoutAtmoLabels {
 
 
 function OwnEntryReady {
-    if not OwnEntryLoaded or OwnEntryBusy or not KSRSS or not ShipType:contains("Block3") { return false. }
-    if not seReady() or altitude < 60000 { return false. }
-    if abs(landingzone:lat - 28.5234) > 0.6 or abs(landingzone:lng + 80.635) > 0.6 { return false. }
+    set OwnWhy to "".
+    if not OwnEntryLoaded { set OwnWhy to "shipentry.ks or shipland.ks is missing". return false. }
+    if OwnEntryBusy { set OwnWhy to "it is already running". return false. }
+    if not (KSRSS or RSS) { set OwnWhy to "this planet scale is not supported". return false. }
+    if not ShipType:contains("Block3") { set OwnWhy to "the ship is not Block 3". return false. }
+    local tol is 0.05.
+    local low is 60000.
+    local tLat is 28.5234.
+    local tLng is -80.635.
+    local cape is abs(landingzone:lat - tLat) < 0.6 and abs(landingzone:lng - tLng) < 0.6.
+    if RSS { set low to 85000. }
+    if RSS or not cape {
+        set tol to 0.6.
+        set tLat to landingzone:lat.
+        set tLng to landingzone:lng.
+    }
+    if altitude < low { set OwnWhy to "too low: " + round(altitude / 1000) + " km, needs " + round(low / 1000) + " km". return false. }
+    if not seReady() { set OwnWhy to "too slow: " + round(airspeed) + " m/s, needs an entry from orbit". return false. }
+    set OwnWhy to "no tower near the landing zone " + round(tLat, 2) + ", " + round(tLng, 2).
+    local best is 1e9.
     local tl is list().
     list targets in tl.
     for tg in tl {
         if tg:name:contains("OrbitalLaunchMount") and not tg:name:contains("Debris") {
-            if abs(tg:geoposition:lat - 28.5234) < 0.05 and abs(tg:geoposition:lng + 80.635) < 0.05 {
+            local gp is tg:geoposition.
+            local off is abs(gp:lat - tLat) + abs(gp:lng - tLng).
+            if abs(gp:lat - tLat) < tol and abs(gp:lng - tLng) < tol and off < best {
+                set best to off.
                 set OwnTower to tg.
-                return true.
             }
         }
     }
-    return false.
+    if best > 1e8 { return false. }
+    if not RSS and not cape and abs(orbit:inclination - OwnTower:geoposition:lat) > 1.2 {
+        set OwnWhy to "orbit inclination " + round(orbit:inclination, 1) + ", needs about " + round(OwnTower:geoposition:lat, 1).
+        return false.
+    }
+    set OwnWhy to "".
+    if RSS or not cape { seAim(OwnTower:geoposition). }
+    else { seAim(latlng(28.5234, -80.635)). }
+    return true.
 }
+
+function OwnWait {
+    parameter t.
+    TimeWarp(t, 0).
+    set message1:text to "<b>Next pass over the tower in:</b>  " + timeSpanCalculator(t - time:seconds).
+    set message2:text to "<b>Warp by hand, it slows down before the pass</b>".
+    BackGroundUpdate().
+    return not cancelconfirmed.
+}
+
 
 function OwnFuel {
     parameter src, dst, amt is -1.
@@ -12662,8 +12707,10 @@ function OwnTick {
     if altitude < 70000 and time:seconds > OwnFuelTime + 2 {
         set OwnFuelTime to time:seconds.
         local pin is SLEngines[0]:gimbal:pitchangle.
-        if pin > 0.3 and pin < 1.05 { OwnFuel(HeaderTank, Tank, 50 * 0.7 * pin). }
-        else if pin < -0.005 and pin > -1.05 { OwnFuel(Tank, HeaderTank, -50 * 0.85 * pin). }
+        local flow is 50.
+        if RSS { set flow to 135. }
+        if pin > 0.3 and pin < 1.05 { OwnFuel(HeaderTank, Tank, flow * 0.7 * pin). }
+        else if pin < -0.005 and pin > -1.05 { OwnFuel(Tank, HeaderTank, -flow * 0.85 * pin). }
     }
     return not cancelconfirmed.
 }
@@ -12692,19 +12739,28 @@ function OwnEntryAndLand {
     sCMNTank:shutdown.
     ShowButtons(0).
     InhibitButtons(1, 1, 0).
-    for rp in list(Nose, Tank) { rp:getmodule("ModuleRCSFX"):SetField("thrust limiter", 25). }
+    if not RSS { for rp in list(Nose, Tank) { rp:getmodule("ModuleRCSFX"):SetField("thrust limiter", 25). } }
     for res in HeaderTank:resources { set res:enabled to true. }
     sas off.
     rcs off.
     unlock steering.
     lock throttle to 0.
     set message1:text to "<b>Own Entry: coasting to the atmosphere</b>".
-    until altitude < 95000 or cancelconfirmed {
+    local top is 95000.
+    if RSS { set top to 105000. }
+    until altitude < top or cancelconfirmed {
         BackGroundUpdate().
         wait 0.1.
     }
-    if not cancelconfirmed and not seOnTrack() {
+    local onTrack is seOnTrack().
+    until onTrack or altitude < 95000 or cancelconfirmed {
+        BackGroundUpdate().
+        wait 0.1.
+        set onTrack to seOnTrack().
+    }
+    if not cancelconfirmed and not onTrack {
         LogToFile("Own Entry: too far from the plan, old program takes over").
+        hudtext("Own landing: too far from the plan. Old landing is flying", 20, 2, 22, red, false).
         return false.
     }
     if not cancelconfirmed {
@@ -12809,8 +12865,8 @@ function ReEntryAndLand {
         if OwnEntryAndLand() { return. }
     }
     else if periapsis < 60000 and ShipType:contains("Block3") {
-        hudtext("Own landing unavailable: start it above 60 km. Old landing is flying", 20, 2, 22, red, false).
-        LogToFile("Own landing unavailable, old landing used").
+        hudtext("Own landing unavailable: " + OwnWhy + ". Old landing is flying", 20, 2, 22, red, false).
+        LogToFile("Own landing unavailable: " + OwnWhy).
     }
     if addons:tr:hasimpact {
         SteeringManager:RESETTODEFAULT().
