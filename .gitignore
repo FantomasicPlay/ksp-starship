@@ -1,0 +1,10 @@
+bin/
+obj/
+*.ksm
+*.dll
+*.pdb
+*.bak*
+*.log
+*FlightData*.csv
+telemetry*.json
+settings.json
