@@ -685,6 +685,7 @@ set steeringmanager:rolltorquefactor to 0.75.
 set startup to false.
 set OwnEntryLoaded to false.
 set OwnWhy to "".
+set OwnNear to list().
 set SwHave to false.
 set SwOn to false.
 set OwnEntryBusy to false.
@@ -1849,7 +1850,7 @@ function HighAltitudeFlightTest {
                 }
                 when vessel(tgt:name):loaded then {
                     if Vessel(tgt:name):PARTSNAMED("SLE.SS.OLIT.MZ"):length > 0 and Vessel(tgt:name):PARTSTITLED("Starship Orbital Launch Integration Tower Base"):length > 0  
-                        set TowerHeadingVector to vxcl(Vessel(tgt:name):up:vector, Vessel(tgt:name):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position - Vessel(tgt:name):PARTSTITLED("Starship Orbital Launch Integration Tower Base")[0]:position).
+                        set TowerHeadingVector to vxcl(Vessel(tgt:name):up:vector, TowerMZpart(Vessel(tgt:name)):position - TowerBasePart(Vessel(tgt:name)):position).
                     else {
                         set TowerHeadingVector to vCrs(Vessel(tgt:name):up:vector, Vessel(tgt:name):north:vector).
                         hudtext("Tower is missing some parts !!! Landing somewhere else",10,2,18,red,true).
@@ -2079,7 +2080,7 @@ if OnOrbitalMount {
         set OnOrbitalMount to True.
         set OLM to ship:partsnamed("OLM.B2")[0].
         set OLM:getmodule("kOSProcessor"):volume:name to "OrbitalLaunchMount".
-        set Mechazilla to ship:partsnamed("PadB.Chopsticks")[0].
+        set Mechazilla to TowerMZpart(ship).
         set TowerCore to ship:partsnamed("OLIT.2")[0].
         if ship:partsnamed("Sqd.2"):length > 0 {
             set SQD to ship:partsnamed("Sqd.2")[0].
@@ -8418,7 +8419,7 @@ if addons:tr:available and not startup {
                     set OnOrbitalMount to True.
                     set OLM to ship:partsnamed("OLM.B2")[0].
                     set OLM:getmodule("kOSProcessor"):volume:name to "OrbitalLaunchMount".
-                    set Mechazilla to ship:partsnamed("PadB.Chopsticks")[0].
+                    set Mechazilla to TowerMZpart(ship).
                     set TowerCore to ship:partsnamed("OLIT.2")[0].
                     if ship:partsnamed("Sqd.2"):length > 0 {
                         set SQD to ship:partsnamed("Sqd.2")[0].
@@ -12616,6 +12617,34 @@ function LandwithoutAtmoLabels {
 }.
 
 
+function TowerFind {
+    parameter TowerVsl, exactName, exactTitle, namePat.
+    if TowerVsl:PARTSNAMED(exactName):length > 0 { return TowerVsl:PARTSNAMED(exactName)[0]. }
+    if TowerVsl:PARTSTITLED(exactTitle):length > 0 { return TowerVsl:PARTSTITLED(exactTitle)[0]. }
+    if TowerVsl:PARTSNAMEDPATTERN(namePat):length > 0 { return TowerVsl:PARTSNAMEDPATTERN(namePat)[0]. }
+    return TowerVsl:ROOTPART.
+}
+
+function TowerHasArms {
+    parameter TowerVsl.
+    return TowerVsl:PARTSNAMEDPATTERN("Chopstick|OLIT[ ._]MZ"):length > 0.
+}
+
+function TowerMZpart {
+    parameter TowerVsl.
+    return TowerFind(TowerVsl, "PadB.Chopsticks", "Pad B Chopsticks", "Chopstick|OLIT[ ._]MZ").
+}
+
+function TowerBasePart {
+    parameter TowerVsl.
+    return TowerFind(TowerVsl, "OLIT.2", "Starship Orbital Launch Integration Tower Base", "OLIT[ ._](2|Base)").
+}
+
+function TowerMountPart {
+    parameter TowerVsl.
+    return TowerFind(TowerVsl, "OLM.B2", "Starship Orbital Launch Mount", "OLM[ ._]B2|SS[ ._]OLM").
+}
+
 function OwnEntryReady {
     set OwnWhy to "".
     if not OwnEntryLoaded { set OwnWhy to "shipentry.ks or shipland.ks is missing". return false. }
@@ -12684,11 +12713,29 @@ function OwnFuel {
 }
 
 function OwnArms {
-    sendMessage(OwnTower, "MechazillaHeight,0,2").
-    if not LandingBurnStarted { sendMessage(OwnTower, "MechazillaArms,8.2,26,80,true"). }
-    sendMessage(OwnTower, "ExtendMechazillaRails").
-    sendMessage(OwnTower, "MechazillaPushers,0,2,5,true").
-    sendMessage(OwnTower, "RetractSQD").
+    for tw in OwnNear {
+        if tw:loaded {
+            sendMessage(tw, "MechazillaHeight,0,2").
+            if not LandingBurnStarted { sendMessage(tw, "MechazillaArms,8.2,26,80,true"). }
+            sendMessage(tw, "ExtendMechazillaRails").
+            sendMessage(tw, "MechazillaPushers,0,2,5,true").
+            sendMessage(tw, "RetractSQD").
+        }
+    }
+}
+
+function OwnUp {
+    for tw in OwnNear { if tw:loaded and tw:unpacked { return true. } }
+    return false.
+}
+
+function OwnLook {
+    parameter mark.
+    for tw in OwnNear {
+        local arms is -1.
+        if tw:loaded { set arms to tw:partsnamedpattern("Chopstick|OLIT[ ._]MZ"):length. }
+        log round(time:seconds, 1) + "," + mark + "," + round(altitude) + "," + tw:name + "," + tw:type + "," + round(tw:distance) + "," + round(tw:geoposition:lat, 6) + "," + round(tw:geoposition:lng, 6) + "," + tw:loaded + "," + tw:unpacked + "," + arms to "0:/shiptower.csv".
+    }
 }
 
 function OwnTick {
@@ -12794,11 +12841,27 @@ function OwnEntryAndLand {
         return true.
     }
     set OwnFly to 2.
-    for ld in list(OwnTower:loaddistance:landed, OwnTower:loaddistance:prelaunch) {
-        set ld:unload to 4000.
-        set ld:load to 3000.
-        set ld:pack to 2400.
-        set ld:unpack to 2200.
+    set OwnNear to list(OwnTower).
+    local tl is list().
+    list targets in tl.
+    for tg in tl {
+        if tg <> OwnTower and tg:name:contains("OrbitalLaunchMount") and (tg:position - OwnTower:position):mag < 1000 { OwnNear:add(tg). }
+    }
+    for tw in OwnNear {
+        for ld in list(tw:loaddistance:landed, tw:loaddistance:prelaunch) {
+            set ld:unload to 4000.
+            set ld:load to 3000.
+            set ld:pack to 2400.
+            set ld:unpack to 2200.
+        }
+    }
+    OwnLook("start").
+    when altitude < 2500 then OwnLook("2500").
+    when altitude < 1000 then {
+        OwnLook("1000").
+        if not slTower:istype("Vessel") or not slTower:loaded or not TowerHasArms(slTower) {
+            hudtext("Tower arms not found", 20, 2, 22, red, false).
+        }
     }
     set TargetOLM to OwnTower:name.
     set runningprogram to "Landing".
@@ -12820,7 +12883,7 @@ function OwnEntryAndLand {
         if SwOn { SwLand(OwnPart). }
         return OwnFly = 2.
     }
-    when OwnTower:unpacked then {
+    when OwnUp() then {
         set OwnArmsAt to time:seconds + 4.
         when time:seconds > OwnArmsAt then OwnArms().
         when altitude < 1000 then OwnArms().
@@ -12840,6 +12903,8 @@ function OwnEntryAndLand {
         }
     }
     shipLand(OwnTower, SLEngines, list(FLflap, FRflap, ALflap, ARflap), "0:/shipland.csv").
+    OwnLook("end").
+    set OwnTower to slTower.
     set ShipLanded to true.
     set runningprogram to "After Landing".
     LogToFile("Own Landing finished").
@@ -13026,10 +13091,8 @@ function ReEntryAndLand {
                     set Vessel(TargetedOLM):loaddistance:prelaunch:unpack to DistanceToTarget*1200.
                     when Vessel(TargetedOLM):loaded then {
                         if Vessel(TargetedOLM):partsnamed("OLM.B2"):length > 0 or Vessel(TargetedOLM):partstitled("Starship Orbital Launch Mount 2"):length > 0 set PadB to true.
-                        if Vessel(TargetedOLM):PARTSNAMED("SLE.SS.OLIT.MZ"):length > 0 and Vessel(TargetedOLM):PARTSTITLED("Starship Orbital Launch Integration Tower Base"):length > 0  
-                            set TowerHeadingVector to vxcl(Vessel(TargetedOLM):up:vector, Vessel(TargetedOLM):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position - Vessel(TargetedOLM):PARTSTITLED("Starship Orbital Launch Integration Tower Base")[0]:position).
-                        else if Vessel(TargetedOLM):PARTSNAMED("PadB.Chopsticks"):length > 0 and Vessel(TargetedOLM):PARTSTITLED("Starship Orbital Launch Tower 2"):length > 0  
-                            set TowerHeadingVector to vxcl(Vessel(TargetedOLM):up:vector, Vessel(TargetedOLM):PARTSNAMED("PadB.Chopsticks")[0]:position - Vessel(TargetedOLM):PARTSTITLED("Starship Orbital Launch Tower 2")[0]:position).
+                        if TowerHasArms(Vessel(TargetedOLM))
+                            set TowerHeadingVector to vxcl(Vessel(TargetedOLM):up:vector, TowerMZpart(Vessel(TargetedOLM)):position - TowerBasePart(Vessel(TargetedOLM)):position).
                         else {
                             set TowerHeadingVector to vCrs(Vessel(TargetedOLM):up:vector, Vessel(TargetedOLM):north:vector).
                             set LandSomewhereElse to true.
@@ -14066,47 +14129,47 @@ function ReEntryData {
                 when vAng(facing:forevector, up:vector) < 3 and Vessel(TargetOLM):distance < 2000 then {
                     HUDTEXT("Distance Check 1", 3, 2, 15, white, false).
                     if PadB {
-                        if vxcl(up:vector, Tank:position - Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount 2")[0]:position):mag > 2.5*ShipHeight and vAng(vxcl(up:vector, Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount 2")[0]:position - Tank:position), LandingForwardDirection) < 90 {
+                        if vxcl(up:vector, Tank:position - TowerMountPart(Vessel(TargetOLM)):position):mag > 2.5*ShipHeight and vAng(vxcl(up:vector, TowerMountPart(Vessel(TargetOLM)):position - Tank:position), LandingForwardDirection) < 90 {
                             set LandSomewhereElse to true.
                             set cAbort to true.
                             SetRadarAltitude().
-                            HUDTEXT("Mechazilla too far away ("+vxcl(up:vector, Tank:position - Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount 2")[0]:position):mag+"m)", 3, 2, 20, red, false).
+                            HUDTEXT("Mechazilla too far away ("+vxcl(up:vector, Tank:position - TowerMountPart(Vessel(TargetOLM)):position):mag+"m)", 3, 2, 20, red, false).
                         } else {
-                            set landingzone to ship:body:geoPositionOf(Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount 2")[0]:position).
+                            set landingzone to ship:body:geoPositionOf(TowerMountPart(Vessel(TargetOLM)):position).
                             ADDONS:TR:SETTARGET(landingzone).
                             when groundspeed < 3*Scale then {
                                 HUDTEXT("Distance Check 2", 3, 2, 15, white, false).
                                 set steeringManager:pitchpid:kp to 1.2.
                                 set steeringManager:pitchpid:ki to 0.2.
                                 set steeringManager:pitchpid:kd to 0.6.
-                                if vxcl(up:vector, Tank:position - Vessel(TargetOLM):partsnamed("PadB.Chopsticks")[0]:position):mag > 1.5*ShipHeight {
+                                if vxcl(up:vector, Tank:position - TowerMZpart(Vessel(TargetOLM)):position):mag > 1.5*ShipHeight {
                                     set LandSomewhereElse to true.
                                     set cAbort to true.
                                     SetRadarAltitude().
-                                    HUDTEXT("Mechazilla too far away ("+vxcl(up:vector, Tank:position - Vessel(TargetOLM):partsnamed("PadB.Chopsticks")[0]:position):mag+"m)", 3, 2, 20, red, false).
+                                    HUDTEXT("Mechazilla too far away ("+vxcl(up:vector, Tank:position - TowerMZpart(Vessel(TargetOLM)):position):mag+"m)", 3, 2, 20, red, false).
                                 }
                             }
                         }
                     }
                     else  {
-                        if vxcl(up:vector, Tank:position - Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount")[0]:position):mag > 2.5*ShipHeight and vAng(vxcl(up:vector, Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount")[0]:position - Tank:position), LandingForwardDirection) < 90 {
+                        if vxcl(up:vector, Tank:position - TowerMountPart(Vessel(TargetOLM)):position):mag > 2.5*ShipHeight and vAng(vxcl(up:vector, TowerMountPart(Vessel(TargetOLM)):position - Tank:position), LandingForwardDirection) < 90 {
                             set LandSomewhereElse to true.
                             set cAbort to true.
                             SetRadarAltitude().
-                            HUDTEXT("Mechazilla too far away ("+vxcl(up:vector, Tank:position - Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount")[0]:position):mag+"m)", 3, 2, 20, red, false).
+                            HUDTEXT("Mechazilla too far away ("+vxcl(up:vector, Tank:position - TowerMountPart(Vessel(TargetOLM)):position):mag+"m)", 3, 2, 20, red, false).
                         } else {
-                            set landingzone to ship:body:geoPositionOf(Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount")[0]:position).
+                            set landingzone to ship:body:geoPositionOf(TowerMountPart(Vessel(TargetOLM)):position).
                             ADDONS:TR:SETTARGET(landingzone).
                             when groundspeed < 3*Scale then {
                                 HUDTEXT("Distance Check 2", 3, 2, 15, white, false).
                                 set steeringManager:pitchpid:kp to 1.2.
                                 set steeringManager:pitchpid:ki to 0.2.
                                 set steeringManager:pitchpid:kd to 0.6.
-                                if vxcl(up:vector, Tank:position - Vessel(TargetOLM):partsnamed("SLE.SS.OLIT.MZ")[0]:position):mag > 1.5*ShipHeight {
+                                if vxcl(up:vector, Tank:position - TowerMZpart(Vessel(TargetOLM)):position):mag > 1.5*ShipHeight {
                                     set LandSomewhereElse to true.
                                     set cAbort to true.
                                     SetRadarAltitude().
-                                    HUDTEXT("Mechazilla too far away ("+vxcl(up:vector, Tank:position - Vessel(TargetOLM):partsnamed("SLE.SS.OLIT.MZ")[0]:position):mag+"m)", 3, 2, 20, red, false).
+                                    HUDTEXT("Mechazilla too far away ("+vxcl(up:vector, Tank:position - TowerMZpart(Vessel(TargetOLM)):position):mag+"m)", 3, 2, 20, red, false).
                                 }
                             }
                         }
@@ -14126,38 +14189,38 @@ function ReEntryData {
                 if not (TargetOLM = "false") and not (LandSomewhereElse) and not (FindNewTarget) {
                     if PadB {
                         if (ShipType:contains("Block2") or ShipType:contains("Block3")) and not AFTONLY {
-                            if not RSS lock RadarAlt to vdot(up:vector, FLflap:position - Vessel(TargetOLM):PARTSNAMED("PadB.Chopsticks")[0]:position) - 10.1.
-                            else lock RadarAlt to vdot(up:vector, FLflap:position - Vessel(TargetOLM):PARTSNAMED("PadB.Chopsticks")[0]:position) - 16.3.
+                            if not RSS lock RadarAlt to vdot(up:vector, FLflap:position - TowerMZpart(Vessel(TargetOLM)):position) - 10.1.
+                            else lock RadarAlt to vdot(up:vector, FLflap:position - TowerMZpart(Vessel(TargetOLM)):position) - 16.3.
                         }
                         else if ShipSubType:contains("Block2") and not AFTONLY {
-                            if not RSS lock RadarAlt to vdot(up:vector, FLflap:position - Vessel(TargetOLM):PARTSNAMED("PadB.Chopsticks")[0]:position) - 8.4.
-                            else lock RadarAlt to vdot(up:vector, FLflap:position - Vessel(TargetOLM):PARTSNAMED("PadB.Chopsticks")[0]:position) - 13.8.
+                            if not RSS lock RadarAlt to vdot(up:vector, FLflap:position - TowerMZpart(Vessel(TargetOLM)):position) - 8.4.
+                            else lock RadarAlt to vdot(up:vector, FLflap:position - TowerMZpart(Vessel(TargetOLM)):position) - 13.8.
                         }
                         else if not AFTONLY {
-                            if not RSS lock RadarAlt to vdot(up:vector, FLflap:position - Vessel(TargetOLM):PARTSNAMED("PadB.Chopsticks")[0]:position) - 7.2.
-                            else lock RadarAlt to vdot(up:vector, FLflap:position - Vessel(TargetOLM):PARTSNAMED("PadB.Chopsticks")[0]:position) - 10.8.
+                            if not RSS lock RadarAlt to vdot(up:vector, FLflap:position - TowerMZpart(Vessel(TargetOLM)):position) - 7.2.
+                            else lock RadarAlt to vdot(up:vector, FLflap:position - TowerMZpart(Vessel(TargetOLM)):position) - 10.8.
                         }
                         else {
-                            if not RSS lock RadarAlt to vdot(up:vector, Nose:position - Vessel(TargetOLM):PARTSNAMED("PadB.Chopsticks")[0]:position) + 2.2.
-                            else lock RadarAlt to vdot(up:vector, Nose:position - Vessel(TargetOLM):PARTSNAMED("PadB.Chopsticks")[0]:position) + 3.2.
+                            if not RSS lock RadarAlt to vdot(up:vector, Nose:position - TowerMZpart(Vessel(TargetOLM)):position) + 2.2.
+                            else lock RadarAlt to vdot(up:vector, Nose:position - TowerMZpart(Vessel(TargetOLM)):position) + 3.2.
                         }
                     }
                     else {
                         if (ShipType:contains("Block2") or ShipType:contains("Block3")) and not AFTONLY {
-                            if not RSS lock RadarAlt to vdot(up:vector, FLflap:position - Vessel(TargetOLM):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position) - 10.1.
-                            else lock RadarAlt to vdot(up:vector, FLflap:position - Vessel(TargetOLM):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position) - 16.3.
+                            if not RSS lock RadarAlt to vdot(up:vector, FLflap:position - TowerMZpart(Vessel(TargetOLM)):position) - 10.1.
+                            else lock RadarAlt to vdot(up:vector, FLflap:position - TowerMZpart(Vessel(TargetOLM)):position) - 16.3.
                         }
                         else if ShipSubType:contains("Block2") and not AFTONLY {
-                            if not RSS lock RadarAlt to vdot(up:vector, FLflap:position - Vessel(TargetOLM):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position) - 8.4.
-                            else lock RadarAlt to vdot(up:vector, FLflap:position - Vessel(TargetOLM):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position) - 13.8.
+                            if not RSS lock RadarAlt to vdot(up:vector, FLflap:position - TowerMZpart(Vessel(TargetOLM)):position) - 8.4.
+                            else lock RadarAlt to vdot(up:vector, FLflap:position - TowerMZpart(Vessel(TargetOLM)):position) - 13.8.
                         }
                         else if not AFTONLY {
-                            if not RSS lock RadarAlt to vdot(up:vector, FLflap:position - Vessel(TargetOLM):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position) - 7.2.
-                            else lock RadarAlt to vdot(up:vector, FLflap:position - Vessel(TargetOLM):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position) - 10.8.
+                            if not RSS lock RadarAlt to vdot(up:vector, FLflap:position - TowerMZpart(Vessel(TargetOLM)):position) - 7.2.
+                            else lock RadarAlt to vdot(up:vector, FLflap:position - TowerMZpart(Vessel(TargetOLM)):position) - 10.8.
                         }
                         else {
-                            if not RSS lock RadarAlt to vdot(up:vector, Nose:position - Vessel(TargetOLM):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position) + 2.2.
-                            else lock RadarAlt to vdot(up:vector, Nose:position - Vessel(TargetOLM):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position) + 3.2.
+                            if not RSS lock RadarAlt to vdot(up:vector, Nose:position - TowerMZpart(Vessel(TargetOLM)):position) + 2.2.
+                            else lock RadarAlt to vdot(up:vector, Nose:position - TowerMZpart(Vessel(TargetOLM)):position) + 3.2.
                         }
                     }
                 }
@@ -14478,8 +14541,8 @@ function LandingVector {
             else {
                 if ship:body:atm:sealevelpressure > 0.5 {
                     if TargetOLM and altitude < 1000 if Vessel(TargetOLM):distance < 2000 {
-                        if PadB set TowerRotationVector to vCrs(vxcl(up:vector, Vessel(TargetOLM):PARTSTITLED("Starship Orbital Launch Mount 2")[0]:position - Vessel(TargetOLM):PARTSTITLED("Starship Orbital Launch Tower 2")[0]:position),up:vector).
-                        else set TowerRotationVector to vCrs(vxcl(up:vector, Vessel(TargetOLM):PARTSTITLED("Starship Orbital Launch Mount")[0]:position - Vessel(TargetOLM):PARTSTITLED("Starship Orbital Launch Integration Tower Base")[0]:position),up:vector).
+                        if PadB set TowerRotationVector to vCrs(vxcl(up:vector, TowerMountPart(Vessel(TargetOLM)):position - TowerBasePart(Vessel(TargetOLM)):position),up:vector).
+                        else set TowerRotationVector to vCrs(vxcl(up:vector, TowerMountPart(Vessel(TargetOLM)):position - TowerBasePart(Vessel(TargetOLM)):position),up:vector).
                     } 
                     else set TowerRotationVector to vCrs(up:vector, north:vector).
                     if not TargetOLM set MZHeight to 0.8*ShipHeight.
@@ -14557,12 +14620,8 @@ function LandingVector {
 
     wait 0.001.
     if TargetOLM and RadarAlt < 4*ShipHeight and not (LandSomewhereElse) and Vessel(TargetOLM):distance < 2000 and vAng(facing:forevector, up:vector) < 10 {
-        if PadB and Vessel(TargetOLM):PARTSNAMED("PadB.Chopsticks"):length > 0 {
-            set RollVector to vxcl(up:vector, Vessel(TargetOLM):PARTSNAMED("PadB.Chopsticks")[0]:position - Nose:position).
-            return lookDirUp(result, RollVector).
-        }
-        else if Vessel(TargetOLM):PARTSNAMED("SLE.SS.OLIT.MZ"):length > 0 {
-            set RollVector to vxcl(up:vector, Vessel(TargetOLM):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position - Nose:position).
+        if TowerHasArms(Vessel(TargetOLM)) {
+            set RollVector to vxcl(up:vector, TowerMZpart(Vessel(TargetOLM)):position - Nose:position).
             return lookDirUp(result, RollVector).
         }
         else {
@@ -15997,22 +16056,22 @@ function LandAtOLM {
                             if not (Vessel(TargetOLM):isdead) {
                                 when Vessel(TargetOLM):unpacked then {
                                     wait 0.01.
-                                    if PadB set TowerHeadingVector to vxcl(up:vector, Vessel(TargetOLM):PARTSNAMED("PadB.Chopsticks")[0]:position - Vessel(TargetOLM):PARTSTITLED("Starship Orbital Launch Tower 2")[0]:position).
-                                    else set TowerHeadingVector to vxcl(up:vector, Vessel(TargetOLM):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position - Vessel(TargetOLM):PARTSTITLED("Starship Orbital Launch Integration Tower Base")[0]:position).
+                                    if PadB set TowerHeadingVector to vxcl(up:vector, TowerMZpart(Vessel(TargetOLM)):position - TowerBasePart(Vessel(TargetOLM)):position).
+                                    else set TowerHeadingVector to vxcl(up:vector, TowerMZpart(Vessel(TargetOLM)):position - TowerBasePart(Vessel(TargetOLM)):position).
                                     sendMessage(Vessel(TargetOLM), "MechazillaHeight,0.5,2").
                                     sendMessage(Vessel(TargetOLM), "MechazillaArms,8.5,10,90,true").
                                     sendMessage(Vessel(TargetOLM), "MechazillaPushers,0,1,12,false").
                                     sendMessage(Vessel(TargetOLM), "MechazillaStabilizers,0").
                                     if RSS and PadB {
-                                        set landingzone to latlng(round(body:geopositionof(Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount 2")[0]:position):lat, 7), round(body:geopositionof(Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount 2")[0]:position):lng, 7)).
+                                        set landingzone to latlng(round(body:geopositionof(TowerMountPart(Vessel(TargetOLM)):position):lat, 7), round(body:geopositionof(TowerMountPart(Vessel(TargetOLM)):position):lng, 7)).
                                     }
                                     else if PadB {
-                                        set landingzone to latlng(round(body:geopositionof(Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount 2")[0]:position):lat, 5), round(body:geopositionof(Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount 2")[0]:position):lng, 5)).
+                                        set landingzone to latlng(round(body:geopositionof(TowerMountPart(Vessel(TargetOLM)):position):lat, 5), round(body:geopositionof(TowerMountPart(Vessel(TargetOLM)):position):lng, 5)).
                                     } else if RSS {
-                                        set landingzone to latlng(round(body:geopositionof(Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount")[0]:position):lat, 7), round(body:geopositionof(Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount")[0]:position):lng, 7)).
+                                        set landingzone to latlng(round(body:geopositionof(TowerMountPart(Vessel(TargetOLM)):position):lat, 7), round(body:geopositionof(TowerMountPart(Vessel(TargetOLM)):position):lng, 7)).
                                     }
                                     else {
-                                        set landingzone to latlng(round(body:geopositionof(Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount")[0]:position):lat, 5), round(body:geopositionof(Vessel(TargetOLM):partstitled("Starship Orbital Launch Mount")[0]:position):lng, 5)).
+                                        set landingzone to latlng(round(body:geopositionof(TowerMountPart(Vessel(TargetOLM)):position):lat, 5), round(body:geopositionof(TowerMountPart(Vessel(TargetOLM)):position):lng, 5)).
                                     }
                                     set LZsettoOLM to true.
                                     set tLZ to time:seconds.
@@ -17303,20 +17362,20 @@ function GetShipRotation {
         set shipPos to Nose:position - facing:forevector * min(ShipHeight,RadarAlt).
 
         if PadB {
-            if Vessel(TargetOLM):distance < 2000 and Vessel(TargetOLM):loaded set TowerHeadingVector to vxcl(up:vector, Vessel(TargetOLM):PARTSNAMED("PadB.Chopsticks")[0]:position - Vessel(TargetOLM):PARTSNAMED("OLIT.2")[0]:position).
-            if Vessel(TargetOLM):distance < 2000 and Vessel(TargetOLM):loaded and vAng(shipPos-Vessel(TargetOLM):PARTSNAMED("PadB.Chopsticks")[0]:position,TowerHeadingVector) < 80 {
-                set varVec to vxcl(up:vector, shipPos - Vessel(TargetOLM):PARTSNAMED("PadB.Chopsticks")[0]:position + vxcl(TowerHeadingVector,GSVec)) * min(1,RadarRatio).
-                if defined myFuturePos set varVec to vxcl(up:vector, vxcl(TowerHeadingVector,myFuturePos)*0.8 * min(1,RadarRatio) - Vessel(TargetOLM):PARTSNAMED("PadB.Chopsticks")[0]:position + shipPos).
+            if Vessel(TargetOLM):distance < 2000 and Vessel(TargetOLM):loaded set TowerHeadingVector to vxcl(up:vector, TowerMZpart(Vessel(TargetOLM)):position - TowerBasePart(Vessel(TargetOLM)):position).
+            if Vessel(TargetOLM):distance < 2000 and Vessel(TargetOLM):loaded and vAng(shipPos-TowerMZpart(Vessel(TargetOLM)):position,TowerHeadingVector) < 80 {
+                set varVec to vxcl(up:vector, shipPos - TowerMZpart(Vessel(TargetOLM)):position + vxcl(TowerHeadingVector,GSVec)) * min(1,RadarRatio).
+                if defined myFuturePos set varVec to vxcl(up:vector, vxcl(TowerHeadingVector,myFuturePos)*0.8 * min(1,RadarRatio) - TowerMZpart(Vessel(TargetOLM)):position + shipPos).
                 set varR to vang(varVec, TowerHeadingVector).
                 if vAng(vCrs(TowerHeadingVector,up:vector),varVec) < 90 set varR to -varR.
             }
             else set varR to 8.
         }
         else {
-            if Vessel(TargetOLM):distance < 2000 and Vessel(TargetOLM):loaded set TowerHeadingVector to vxcl(up:vector, Vessel(TargetOLM):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position - Vessel(TargetOLM):PARTSTITLED("Starship Orbital Launch Integration Tower Base")[0]:position).
-            if Vessel(TargetOLM):distance < 2000 and Vessel(TargetOLM):loaded and vAng(shipPos-Vessel(TargetOLM):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position,TowerHeadingVector) < 80 {
-                set varVec to vxcl(up:vector, shipPos - Vessel(TargetOLM):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position + vxcl(TowerHeadingVector,GSVec)) * min(1,RadarRatio).
-                if defined myFuturePos set varVec to vxcl(up:vector, vxcl(TowerHeadingVector,myFuturePos)*0.8 * min(1,RadarRatio) - Vessel(TargetOLM):PARTSNAMED("SLE.SS.OLIT.MZ")[0]:position + shipPos).
+            if Vessel(TargetOLM):distance < 2000 and Vessel(TargetOLM):loaded set TowerHeadingVector to vxcl(up:vector, TowerMZpart(Vessel(TargetOLM)):position - TowerBasePart(Vessel(TargetOLM)):position).
+            if Vessel(TargetOLM):distance < 2000 and Vessel(TargetOLM):loaded and vAng(shipPos-TowerMZpart(Vessel(TargetOLM)):position,TowerHeadingVector) < 80 {
+                set varVec to vxcl(up:vector, shipPos - TowerMZpart(Vessel(TargetOLM)):position + vxcl(TowerHeadingVector,GSVec)) * min(1,RadarRatio).
+                if defined myFuturePos set varVec to vxcl(up:vector, vxcl(TowerHeadingVector,myFuturePos)*0.8 * min(1,RadarRatio) - TowerMZpart(Vessel(TargetOLM)):position + shipPos).
                 set varR to vang(varVec, TowerHeadingVector).
                 if vAng(vCrs(TowerHeadingVector,up:vector),varVec) < 90 set varR to -varR.
             }

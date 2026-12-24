@@ -4,7 +4,7 @@ local SLP is lexicon(
     "hTurn", 5450, "hz2", 1500, "za", 1300, "tn", 12, "vf", 3, "zw", 300, "cap", 1.2, "sm", 1, "ye", 1, "ym", 1, "tm", 5, "yh", 2, "pr", 0.6, "he", 850, "hIgn", 710, "d0", 195, "px", 1, "tx", 6, "lx", 0.3, "ds", 0, "zc", 50, "zg", 90, "tg", 5, "lv", 0.06, "lp", 0.3, "th", 46, "tu", -10, "pv", 1, "ex", 9, "aw", 1.5, "am", 58, "vz", 12, "td", 12, "zh", 20, "dl", 10, "km", 4, "zs", 2800, "sg", 10, "cl", 0.1, "xc", -9, "zx", 2300, "zl", 1300, "hz", 250,
     "back", 9, "tfl", 5.8, "kf", 0.3, "mix", 0.75, "tf", 0.6, "ton", 5, "to2", 7.5, "hv", 0.8, "t0", 0.5, "pp", 2.4, "wc", 2.4, "tb", 3, "ta", 0.3, "k3", 0.276, "k2", 0.193, "lag", 3.05, "ii", 0.3, "kg", 0.6, "lg", 0.4, "ag", 2.2, "ts", 7, "yl", 25, "yh2", 25, "yw", 0.4, "vm", 8, "t1", 0.2, "t2", 0.4,
     "lim", 0.45, "ls", 0.3, "sk", 0.5, "c2", 1.7, "zb", 38, "b1", 1.6, "b2", 2.8, "b3", 11.7, "v2", 26, "vb", 14, "v3", 14.5, "sl", 0.4, "tfr", 7, "tc", 0.5,
-    "zarm", 130, "va", 7, "co", 2.5, "z1", -1, "thrust", 613, "railAlong", 10.457, "railSide", 0.1, "railDown", 5.876, "railUp", 0.642, "sb", 0, "armRot", 8.2, "one", 0, "sw", 0.9, "vk", 1, "rcs", 0, "cu", 7.5, "xo", 0, "tr", 0, "te", 2, "tc2", 0).
+    "zarm", 130, "va", 7, "co", 2.5, "z1", -1, "thrust", 613, "railAlong", 10.457, "railSide", 0.1, "railDown", 5.876, "railUp", 0.642, "sb", 0, "armRot", 8.2, "one", 0, "sw", 0.9, "vk", 1, "rcs", 0, "cu", 7.5, "xo", 0, "tr", 0, "te", 2, "tc2", 0, "ln", 0, "tn2", 6, "vn", 4).
 
 local SLCD is list(5, 6.8, 12.3, 21.2, 33.3, 48.2, 65.5, 84.6, 100, 105.7, 111.3, 117, 123.1, 129.1, 135.2, 139.1, 134.9, 132.7, 131).
 local SLCL is list(0, 40, 78.5, 113.9, 145, 170.5, 189.4, 201.1, 205, 204.7, 204.3, 204, 166.6, 129.3, 91.9, 54.4, 16.6, 5, 0).
@@ -14,7 +14,7 @@ if body:radius > 5000000 {
     set SLCD to list(12.7, 17.3, 31.3, 53.9, 84.6, 122.1, 164.6, 207.9, 240.2, 251.2, 263.8, 276.7, 290.7, 304.4, 318.5, 327.3, 317.1, 311.6, 307.4).
     set SLCL to list(0, 102.4, 201, 291.6, 371.2, 436.5, 484.9, 514.8, 524.8, 524, 523, 522.2, 426.5, 331, 235.3, 139.3, 42.5, 12.8, 0).
     local rl is lexicon("thrust", 2451.66, "one", 1, "rcs", 1, "vk", 0.93, "k3", 0.322, "k2", 0.225, "tf", 0.4, "railAlong", 16.731, "railSide", 0.16, "railDown", 9.402, "railUp", 1.027,
-        "zarm", 208, "zc", 80, "zh", 32, "zg", 120, "xc", -14.4, "d0", 360, "cu", 2.5, "xo", 3, "tr", 1, "te", 7, "tc2", 0.4).
+        "zarm", 208, "zc", 80, "zh", 32, "zg", 120, "xc", -14.4, "d0", 275, "back", 18, "to2", 9, "lx", 0.35, "ln", .15, "tn2", 6, "vn", 4, "cu", 2.5, "xo", 3, "tr", 1, "te", 7, "tc2", 0.4).
     for key in rl:keys { set SLP[key] to rl[key]. }
 }
 local SLTILT is list(0, -0.8, -1.8, -2.8, -4.6, -5.8, -6, -6, -5.2, -4.2, -3.2, -1.4, 1.4, 4.4, 7.4, 10.4, 12.6, 14.6, 15.8, 16.8, 17.8, 18).
@@ -23,6 +23,7 @@ local SLPROF is list(list(), list(), list(), list()).
 local slIdx is 87.
 global slSteer is ship:facing.
 global slThr is 0.
+global slTower is 0.
 global LandingBurnDirection is north:vector.
 
 function slLimit {
@@ -158,6 +159,8 @@ function slGains {
     set steeringmanager:maxstoppingtime to stopT.
 }
 
+function slJetsOn { return rcs. }
+
 function slJets {
     parameter want.
     set rcs to want.
@@ -176,6 +179,8 @@ function slFlaps {
 
 function shipLand {
     parameter tower, engList, flapList, logPath is "".
+    local armMods is list().
+    local jetFix is 0.
     local chop is 0.
     local olit is 0.
     local mount is 0.
@@ -184,17 +189,31 @@ function shipLand {
     local spotAlt is tower:altitude.
     local chopAt is v(0, 0, 0).
     local hull is core:part.
+    set slTower to tower.
     local drop is SLP["railDown"].
-    function findTower {
-        if not tower:loaded { return. }
-        local a is tower:partstitled("Pad B Chopsticks").
-        local b is tower:partstitled("Starship Orbital Launch Tower 2").
-        local c is tower:partstitled("Starship Orbital Launch Mount 2").
-        if a:length = 0 or b:length = 0 or c:length = 0 { return. }
+    function tryTower {
+        parameter tg.
+        if not tg:loaded { return false. }
+        local a is tg:partsnamedpattern("Chopstick|OLIT[ ._]MZ").
+        local b is tg:partsnamedpattern("OLIT[ ._](2|Base)").
+        local c is tg:partsnamedpattern("OLM[ ._]B2|SS[ ._]OLM").
+        if a:length = 0 or b:length = 0 or c:length = 0 { return false. }
         set chop to a[0].
         set olit to b[0].
         set mount to c[0].
+        set tower to tg.
+        set slTower to tg.
         set live to true.
+        return true.
+    }
+    function findTower {
+        if tryTower(tower) { return. }
+        if altitude > 4000 { return. }
+        local tl is list().
+        list targets in tl.
+        for tg in tl {
+            if not live and tg:name:contains("OrbitalLaunchMount") and (tg:position - spot:position):mag < 1000 { tryTower(tg). }
+        }
     }
     function readArms {
         if not live { findTower(). }
@@ -204,11 +223,15 @@ function shipLand {
         }
         local ext is 0.
         local up1 is 0.
-        if chop:modules:length > 9 {
-            local m1 is chop:getmodulebyindex(1).
-            local m9 is chop:getmodulebyindex(9).
-            if m1:hasfield("current extension") { set ext to m1:getfield("current extension"):tostring:tonumber(0). }
-            if m9:hasfield("current landing rail extension") { set up1 to m9:getfield("current landing rail extension"):tostring:tonumber(0) / 100. }
+        if armMods:length = 0 {
+            from { local i is 0. } until i >= chop:modules:length step { set i to i + 1. } do {
+                local m is chop:getmodulebyindex(i).
+                if m:hasaction("stop trolley") or m:hasfield("current landing rail extension") { armMods:add(m). }
+            }
+        }
+        for m in armMods {
+            if m:hasfield("current landing rail extension") { set up1 to m:getfield("current landing rail extension"):tostring:tonumber(0) / 100. }
+            else if m:hasfield("current extension") { set ext to m:getfield("current extension"):tostring:tonumber(0). }
         }
         set drop to SLP["railDown"] + 0.9958 * slK * ext - SLP["railUp"] * up1.
     }
@@ -309,6 +332,7 @@ function shipLand {
     local biasX is 0.
     local biasS is 0.
     local oneAt is -1.
+    local calmX is false.
     local upT is -1.
     local trim is v(0, 0, 0).
     local phP is 0.
@@ -348,7 +372,7 @@ function shipLand {
     set slThr to 0.
     lock steering to slSteer.
     lock throttle to slThr.
-    if logPath <> "" { log "t,phase,x,s,z,vx,vs,vh,nx,ns,nh,cmdA,cmdB,n,thr,bx,bs,c1,c2,live,drop,dt,ref,refS,uP,uS" to logPath. }
+    if logPath <> "" { log "t,phase,x,s,z,vx,vs,vh,nx,ns,nh,cmdA,cmdB,n,thr,bx,bs,c1,c2,live,drop,dt,ref,refS,uP,uS,rcs,rcsFix" to logPath. }
     wait 0.
 
     until done {
@@ -533,7 +557,11 @@ function shipLand {
             local along is -need * tan(SLP["back"]).
             local am is SLP["lp"] * max(need, n * one * slThr * nh).
             local tq is max(slTime(cs, cvs, tk, am), slStop(cs, cvs)).
-            local tx is max(slTime(cx, cvx, max(SLP["tx"], SLP["tg"]), am), slStop(cx, cvx)).
+            if SLP["ln"] > 0 and te > SLP["ton"] and abs(cx) < 15 and abs(cvx) < SLP["vn"] { set calmX to true. }
+            if abs(cx) > 25 { set calmX to false. }
+            local tb is SLP["tx"].
+            if calmX { set tb to SLP["tn2"]. }
+            local tx is max(slTime(cx, cvx, max(tb, SLP["tg"]), am), slStop(cx, cvx)).
             local pa is SLP["px"].
             local pr is SLP["pr"].
             local fx is vdot(facing:forevector + trim * SLP["tr"], ax) * n * one * slThr.
@@ -553,6 +581,7 @@ function shipLand {
             }
             local pull is max(need, n * one * slThr * nh).
             local lm is SLP["lx"].
+            if calmX { set lm to SLP["ln"]. }
             local lz is SLP["ls"].
             if low {
                 set lm to SLP["lv"].
@@ -635,6 +664,7 @@ function shipLand {
                 unlock steering.
             }
             if raw {
+                if slJetsOn() { set jetFix to jetFix + 1. slJets(false). }
                 local turn is (-upv * sin(ang) - ax * cos(ang)) * rcP + sy * rcS.
                 set ship:control:pitch to slLimit(vdot(turn, facing:topvector) / amax, -1, 1).
                 set ship:control:yaw to slLimit(vdot(turn, facing:starvector) / amax, -1, 1).
@@ -685,7 +715,7 @@ function shipLand {
             log round(now, 2) + "," + phase + "," + round(px, 2) + "," + round(ps, 2) + "," + round(z, 2) + "," + round(vx, 2) + "," + round(vs, 2) + "," + round(vh, 2)
                 + "," + round(nx, 3) + "," + round(ns, 3) + "," + round(nh, 3) + "," + round(cmdA, 3) + "," + round(cmdB, 3) + "," + n + "," + round(slThr, 3)
                 + "," + round(bx, 2) + "," + round(bs, 2) + "," + round(c1, 2) + "," + round(c2, 2) + "," + live + "," + round(drop, 2) + "," + round(dt, 2)
-                + "," + round(phP, 1) + "," + round(sdP, 1) + "," + round(rcP, 1) + "," + round(rcS, 1) to logPath.
+                + "," + round(phP, 1) + "," + round(sdP, 1) + "," + round(rcP, 1) + "," + round(rcS, 1) + "," + slJetsOn() + "," + jetFix to logPath.
         }
         wait 0.
     }

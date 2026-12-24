@@ -65,7 +65,7 @@ set Scale to 1.
 if RSS set Scale to 1.6.
 
 
-if ship:partsnamed("SLE.SS.OLIT.MZ"):length > 0 {
+if ship:partsnamed("SLE.SS.OLIT.MZ"):length > 0 and ship:partstitled("Starship Orbital Launch Mount"):length > 0 {
     set OLM to ship:partstitled("Starship Orbital Launch Mount")[0].
     set Mechazilla to ship:partsnamed("SLE.SS.OLIT.MZ")[0].
     if ship:partsnamed("SLE.SS.OLIT.SQD"):length > 0 {
@@ -76,16 +76,19 @@ if ship:partsnamed("SLE.SS.OLIT.MZ"):length > 0 {
 }
 else if ship:partsnamed("OLM.B2"):length > 0 {
     set OLM to ship:partsnamed("OLM.B2")[0].
-    set Mechazilla to ship:partsnamed("PadB.Chopsticks")[0].
+    set Mechazilla to ship:partsnamedpattern("Chopstick|OLIT[ ._]MZ")[0].
     if ship:partsnamed("Sqd.2"):length > 0 {
         set SQD to ship:partsnamed("Sqd.2")[0].
+    }
+    else if ship:partsnamed("SLE.SS.OLIT.SQD"):length > 0 {
+        set SQD to ship:partsnamed("SLE.SS.OLIT.SQD")[0].
     }
     set SteelPlate to ship:partsnamed("OLM.B2")[0].
     set PadB to true.
 }
 else if ship:partstitled("Starship Orbital Launch Mount 2"):length > 0 {
     set OLM to ship:partstitled("Starship Orbital Launch Mount 2")[0].
-    set Mechazilla to ship:partstitled("Pad B Chopsticks")[0].
+    set Mechazilla to ship:partsnamedpattern("Chopstick|OLIT[ ._]MZ")[0].
     if ship:partstitled("Starship Quick Disconnect Arm 2"):length > 0 {
         set SQD to ship:partstitled("Starship Quick Disconnect Arm 2")[0].
     }
