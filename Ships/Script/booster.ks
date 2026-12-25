@@ -648,6 +648,15 @@ set LandTrackTime to 1.5.
 set LandReach to 2.4.
 set LandSmoothSpeed to 0.
 set LandGoMin to 11.4.
+set LandGainPos to 60.
+set LandGainVel to 36.
+set LandGainAcc to 9.
+set LandDriftAhead to 0.
+set LandDriftSide to 0.
+set LandFinLimit to 0.
+set LandRollRate to 0.
+set LandRollDir to v(0,0,0).
+set LandRollLast to 0.
 set LandGoLead to 1.6.
 set LandJerkLead to 0.7.
 set LandJerkMax to 1.8.
@@ -702,6 +711,12 @@ set LFdensity to 0.
 set LandingReserveUnits to 10500.
 set RecoveryEnabled to false.
 set cAbort to false.
+set ArmsAsl to 0.
+set ArmsGeo to 0.
+set ArmsLost to false.
+set ArmsNow to 0.
+set ArmsTime to -1.
+set ArmsSaved to -1.
 set oldArms to false.
 list targets in shiplist.
 set BoosterLanded to false.
@@ -1311,26 +1326,40 @@ if BoosterType:contains("Block3") {
         set BoosterGlideDistance to 1600.
         set LandThr to 0.3.
         set LandThrMin to 0.267.
-        set LandBurnFloor to 1090.
+        set LandBurnFloor to 1000.
         set LandReach to 3.2.
-        set LandSlowAlt to 415.
-        set LandSlowSpeed to 52.5.
-        set LandMidAlt to 415.
-        set LandMidSpeed to 52.5.
+        set LandSlowAlt to 531.
+        set LandSlowSpeed to 48.
+        set LandMidAlt to 531.
+        set LandMidSpeed to 48.
         set LandLead to 2.
         set LandTrackTime to 1.
         set LandSlideAcc to 0.9.
         set LandFlareTime to 11.7.
         set LandFlareMax to 2.7.
-        set LandTiltMin to 15.
-        set LandTiltMax to 15.
-        set LandTiltCatch to 5.
+        set LandTiltMin to 16.
+        set LandTiltMax to 16.
+        set LandTiltCatch to 4.9.
         set LandLatDecel to 1.5.
         set LandPosTime to 2.8.
         set LandVelTime to 1.75.
-        set LandSlideTime to 24.
-        set LandSmoothSpeed to 54.
-        set LandAimOut to 40.
+        set LandSlideTime to 16.8.
+        set LandSmoothSpeed to 114.
+        set LandAimOut to 0.
+        set LandGoMin to 8.94.
+        set LandGoLead to 3.23.
+        set LandGainPos to 58.6.
+        set LandGainVel to 49.
+        set LandGainAcc to 11.4.
+        set LandJerkLead to 0.44.
+        set LandJerkMax to 1.66.
+        set LandLiftLoss to 6.53.
+        set LandDriftAhead to 0.05.
+        set LandDriftSide to 0.03.
+        set LandRollRate to 8.
+        set LandFinLimit to 18.
+        set ArmPreAlt to 18.
+        set LandSoftAlt to 1.2.
     }
     else set BoosterGlideDistance to BoosterGlideDistance * 1.8.
     set Block3PollTime to 10.
@@ -2967,6 +2996,7 @@ function Boostback {
     if not BoosterSingleEngines and Block3Cluster Mid2GimbMod:doaction("free gimbal", true).
     if not BoosterSingleEngines CtrGimbMod:doaction("free gimbal", true).
     lock throttle to LandThr*max(LandThrMin,LandingThrottle()).
+    if LandFinLimit > 0 SetGridFinAuthority(LandFinLimit).
 
     if BoosterSingleEngines {
         set x to 1.
@@ -3099,35 +3129,35 @@ function Boostback {
                 PollUpdate().
                 if Vessel(TargetOLM):partsnamed("OLM.B2"):length > 0 set PadB to true.
                 if PadB {
-                    set MZHeight to vxcl(vCrs(north:vector, up:vector), vxcl(north:vector, landingzone:position - TowerMZpart(Vessel(TargetOLM)):position)):mag.
+                    set MZHeight to vxcl(vCrs(north:vector, up:vector), vxcl(north:vector, landingzone:position - ArmsPos())):mag.
                     set TowerHeadingVector to TowerHeadingFrom(Vessel(TargetOLM)).
                     if BoosterType:contains("Block3") {
                         if not RSS 
-                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - TowerMZpart(Vessel(TargetOLM)):position) - LiftingPointToGridFinDist - 2.8.
+                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - ArmsPos()) - LiftingPointToGridFinDist - 2.8.
                         else 
-                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - TowerMZpart(Vessel(TargetOLM)):position) - LiftingPointToGridFinDist - 1.5.
+                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - ArmsPos()) - LiftingPointToGridFinDist - 1.5.
                     }
                     else {
                         if not RSS 
-                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - TowerMZpart(Vessel(TargetOLM)):position) - LiftingPointToGridFinDist - 3.8.
+                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - ArmsPos()) - LiftingPointToGridFinDist - 3.8.
                         else 
-                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - TowerMZpart(Vessel(TargetOLM)):position) - LiftingPointToGridFinDist - 2.1.
+                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - ArmsPos()) - LiftingPointToGridFinDist - 2.1.
                     }
                 }
                 else {
-                    set MZHeight to vxcl(vCrs(north:vector, up:vector), vxcl(north:vector, landingzone:position - TowerMZpart(Vessel(TargetOLM)):position)):mag.
-                    set TowerHeadingVector to vxcl(Vessel(TargetOLM):up:vector, TowerMZpart(Vessel(TargetOLM)):position - TowerBasePart(Vessel(TargetOLM)):position).
+                    set MZHeight to vxcl(vCrs(north:vector, up:vector), vxcl(north:vector, landingzone:position - ArmsPos())):mag.
+                    set TowerHeadingVector to vxcl(Vessel(TargetOLM):up:vector, ArmsPos() - TowerBasePart(Vessel(TargetOLM)):position).
                     if BoosterType:contains("Block3") {
                         if not RSS 
-                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - TowerMZpart(Vessel(TargetOLM)):position) - LiftingPointToGridFinDist - 2.8.
+                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - ArmsPos()) - LiftingPointToGridFinDist - 2.8.
                         else 
-                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - TowerMZpart(Vessel(TargetOLM)):position) - LiftingPointToGridFinDist - 1.5.
+                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - ArmsPos()) - LiftingPointToGridFinDist - 1.5.
                     }
                     else {
                         if not RSS 
-                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - TowerMZpart(Vessel(TargetOLM)):position) - LiftingPointToGridFinDist - 3.8.
+                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - ArmsPos()) - LiftingPointToGridFinDist - 3.8.
                         else 
-                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - TowerMZpart(Vessel(TargetOLM)):position) - LiftingPointToGridFinDist - 2.1.
+                            lock RadarAlt to vdot(up:vector, GridFins[0]:position - ArmsPos()) - LiftingPointToGridFinDist - 2.1.
                     }
                 }
                 sendMessage(Vessel(TargetOLM), ("RetractSQD")).
@@ -3334,8 +3364,8 @@ function Boostback {
     until (verticalspeed > CatchVS - 0.5 and RadarAlt < 5) or (verticalspeed > -0.2 and RadarAlt < 100*Scale) or hover {
         SteeringCorrections().
         if GfC and not offshoreDivert and not LZchange {if landingzone:distance < 1500 and Vessel(TargetOLM):loaded {
-            if PadB set RollVector to vxcl(up:vector, TowerMZpart(Vessel(TargetOLM)):position - BoosterCore:position).
-            else set RollVector to vxcl(up:vector, TowerMZpart(Vessel(TargetOLM)):position - BoosterCore:position).
+            if PadB set RollVector to vxcl(up:vector, ArmsPos() - BoosterCore:position).
+            else set RollVector to vxcl(up:vector, ArmsPos() - BoosterCore:position).
         } else set RollVector to -TowerRotationVector. }
         set LandingVector to LandingGuidance().
         if kuniverse:timewarp:warp > 0 {set kuniverse:timewarp:warp to 0.}
@@ -3380,8 +3410,8 @@ function Boostback {
         clearScreen.
         print "slowly lowering down booster..".
         if GfC and not offshoreDivert {
-            if PadB set RollVector to vxcl(up:vector, TowerMZpart(Vessel(TargetOLM)):position - BoosterCore:position).
-            else set RollVector to vxcl(up:vector, TowerMZpart(Vessel(TargetOLM)):position - BoosterCore:position).
+            if PadB set RollVector to vxcl(up:vector, ArmsPos() - BoosterCore:position).
+            else set RollVector to vxcl(up:vector, ArmsPos() - BoosterCore:position).
         }
         set LandingVector to LandingGuidance().
         if kuniverse:timewarp:warp > 0 {set kuniverse:timewarp:warp to 0.}
@@ -3951,7 +3981,11 @@ function LandingGuidance {
     local tiltVec is (aCmd - aAero*retroH) / (aThr - aAero).
     if MiddleEnginesShutdown and airspeed < LandSmoothSpeed {
         local tGo is max(LandGoMin, slideTime - LandGoLead).
-        local jerkVec is 60/tGo^3*TargetError - 36/tGo^2*vh - 9/tGo*LandAcc.
+        local jerkVec is LandGainPos/tGo^3*TargetError - LandGainVel/tGo^2*vh - LandGainAcc/tGo*LandAcc.
+        if LandDriftAhead > 0 {
+            local upAcc is throttle * ship:availablethrust / ship:mass * vDot(facing:forevector, upv) - 9.805.
+            set jerkVec to jerkVec + LandDriftAhead * max(0, min(8, upAcc)) * hdg + LandDriftSide * max(0, min(8, upAcc)) * sideDir.
+        }
         if jerkVec:mag > LandJerkMax set jerkVec to jerkVec:normalized*LandJerkMax.
         local qKpa is ship:q * constant:atmtokpa.
         local tiltEff is max(0.4*aThr, aThr - LandLiftLoss*qKpa/(1 + qKpa/4)).
@@ -3965,7 +3999,22 @@ function LandingGuidance {
     }
     if tiltVec:mag > tiltMax set tiltVec to tiltVec:normalized * tiltMax.
 
-    if PadB and defined CatchHingeGeo return lookDirUp(upv + tiltVec, vxcl(upv, CatchHingeGeo:position - BoosterCore:position) - 40*Scale*hdg).
+    if PadB and defined CatchHingeGeo {
+        local rollWant is vxcl(upv, CatchHingeGeo:position - BoosterCore:position) - 40*Scale*hdg.
+        if LandRollRate > 0 {
+            local rollDt is time:seconds - LandRollLast.
+            set LandRollLast to time:seconds.
+            if rollDt > 0.6 set LandRollDir to vxcl(upv, facing:topvector):normalized.
+            else {
+                local rollGap is vAng(LandRollDir, rollWant).
+                local rollStep is min(rollGap, LandRollRate*rollDt).
+                if vDot(vCrs(LandRollDir, rollWant), upv) < 0 set rollStep to -rollStep.
+                set LandRollDir to vxcl(upv, angleAxis(rollStep, upv) * LandRollDir):normalized.
+            }
+            set rollWant to LandRollDir.
+        }
+        return lookDirUp(upv + tiltVec, rollWant).
+    }
     return lookDirUp(upv + tiltVec, RollVector).
 }
 
@@ -4326,7 +4375,7 @@ function LogBoosterFlightData {
         local hv is vxcl(up:vector, TowerHeadingVector).
         if hv:mag > 0.1 {
             set haz to round(mod(360 + arctan2(vdot(hv, vCrs(up:vector, north:vector)), vdot(hv, north:vector)), 360), 1).
-            local pref is vxcl(up:vector, TowerMZpart(Vessel(TargetOLM)):position - TowerBasePart(Vessel(TargetOLM)):position).
+            local pref is vxcl(up:vector, ArmsPos() - TowerBasePart(Vessel(TargetOLM)):position).
             if pref:mag > 0.5 set hfix to round(vAng(hv, pref), 2).
         }
     }
@@ -4949,6 +4998,29 @@ function TowerMZpart {
     return TowerFind(TowerVsl, "PadB.Chopsticks", "Pad B Chopsticks", "Chopstick|OLIT[ ._]MZ").
 }
 
+function ArmsPos {
+    if time:seconds = ArmsTime return ArmsNow.
+    set ArmsTime to time:seconds.
+    local tv is Vessel(TargetOLM).
+    local p is TowerMZpart(tv).
+    set ArmsNow to p:position.
+    if ArmsTime < ArmsSaved + 1 and not ArmsLost and p <> tv:rootpart return ArmsNow.
+    if p <> tv:rootpart {
+        set ArmsSaved to ArmsTime.
+        set ArmsLost to false.
+        set ArmsGeo to body:geopositionof(ArmsNow).
+        set ArmsAsl to body:altitudeof(ArmsNow).
+        return ArmsNow.
+    }
+    if ArmsAsl = 0 return ArmsNow.
+    if not ArmsLost {
+        set ArmsLost to true.
+        hudtext("Tower arms part lost, using its last position", 10, 2, 20, red, false).
+    }
+    set ArmsNow to ArmsGeo:altitudeposition(ArmsAsl).
+    return ArmsNow.
+}
+
 function TowerBasePart {
     parameter TowerVsl.
     return TowerFind(TowerVsl, "OLIT.2", "Starship Orbital Launch Integration Tower Base", "OLIT[ ._](2|Base)").
@@ -4973,11 +5045,11 @@ function setTowerHeadingVector {
     if not (LandSomewhereElse) {
         if not (TargetOLM = "false") and not LandSomewhereElse {
             if GfC {
-                set ArmCenterVec to TowerMZpart(Vessel(TargetOLM)):position.
+                set ArmCenterVec to ArmsPos().
                 lock RollVector to vxcl(up:vector, ArmCenterVec - BoosterCore:position).
                 if Vessel(TargetOLM):distance < 2100 {
                     if PadB set TowerHeadingVector to TowerHeadingFrom(Vessel(TargetOLM)).
-                    else set TowerHeadingVector to vxcl(Vessel(TargetOLM):up:vector, TowerMZpart(Vessel(TargetOLM)):position - TowerBasePart(Vessel(TargetOLM)):position).
+                    else set TowerHeadingVector to vxcl(Vessel(TargetOLM):up:vector, ArmsPos() - TowerBasePart(Vessel(TargetOLM)):position).
                 } else set TowerHeadingVector to angleAxis(-6,up:vector) * vCrs(up:vector, north:vector).
             } else {
                 lock RollVector to vxcl(up:vector, velocity:surface).
@@ -4991,7 +5063,7 @@ function setTowerHeadingVector {
 function GetBoosterRotation {
     parameter gain.
     if TargetOLM = "false" or not GfC or LandSomewhereElse or cAbort return 0.
-    local pivot is TowerMZpart(Vessel(TargetOLM)):position.
+    local pivot is ArmsPos().
     local tgtRel is vxcl(up:vector, CatchPos - pivot).
     if PadB set tgtRel to CatchRailMid*Scale*vxcl(up:vector, TowerHeadingVector):normalized.
     local boostRel is vxcl(up:vector, BoosterCore:position + 0.5*GSVec - pivot).
@@ -5003,7 +5075,7 @@ function GetBoosterRotation {
 
 function CatchSideMiss {
     local railPoint is BoosterCore:position + max(-CatchBaseArm, CatchPinArm - RadarAlt/Scale)*Scale*facing:forevector.
-    if PadB return vdot(railPoint - TowerMZpart(Vessel(TargetOLM)):position, vCrs(up:vector, TheTowerHeadingVector:normalized):normalized).
+    if PadB return vdot(railPoint - ArmsPos(), vCrs(up:vector, TheTowerHeadingVector:normalized):normalized).
     return vdot(BoosterCore:position - CatchPos, vCrs(up:vector, TheTowerHeadingVector:normalized):normalized).
 }
 

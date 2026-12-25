@@ -686,6 +686,7 @@ set startup to false.
 set OwnEntryLoaded to false.
 set OwnWhy to "".
 set OwnNear to list().
+set OwnSeen to false.
 set SwHave to false.
 set SwOn to false.
 set OwnEntryBusy to false.
@@ -12746,6 +12747,14 @@ function OwnTick {
     if altitude < 9000 and kuniverse:timewarp:warp > 0 { set kuniverse:timewarp:warp to 0. }
     set message1:text to "<b>Own Entry</b>  AoA " + round(cmd[0]) + "°  bank " + round(cmd[1]) + "°".
     set message2:text to "<b>Track error:</b> " + round(cmd[2][2] / 1000, 1) + " / " + round(cmd[2][3] / 1000, 1) + " km".
+    if RSS and not OwnSeen and altitude > 40000 {
+        for tw in OwnNear {
+            if not OwnSeen and seArms(tw) {
+                set OwnSeen to true.
+                LogToFile("Own Entry: tower arms seen").
+            }
+        }
+    }
     if OwnStep = 0 and airspeed < 300 {
         set OwnStep to 1.
         set runningprogram to "Final Approach".
@@ -12760,6 +12769,25 @@ function OwnTick {
         else if pin < -0.005 and pin > -1.05 { OwnFuel(Tank, HeaderTank, -flow * 0.85 * pin). }
     }
     return not cancelconfirmed.
+}
+
+function OwnReach {
+    local far is 3000.
+    if RSS { set far to 150000. }
+    set OwnNear to list(OwnTower).
+    local tl is list().
+    list targets in tl.
+    for tg in tl {
+        if tg <> OwnTower and tg:name:contains("OrbitalLaunchMount") and (tg:position - OwnTower:position):mag < 1000 { OwnNear:add(tg). }
+    }
+    for tw in OwnNear {
+        for ld in list(tw:loaddistance:landed, tw:loaddistance:prelaunch) {
+            set ld:unload to far + 1000.
+            set ld:load to far.
+            set ld:pack to 2400.
+            set ld:unpack to 2200.
+        }
+    }
 }
 
 function OwnEntryAndLand {
@@ -12830,6 +12858,8 @@ function OwnEntryAndLand {
         if exists("0:/shipland.csv") { deletepath("0:/shipland.csv"). }
         set OwnFly to 1.
         set OwnBurnLead to 21.2.
+        set OwnSeen to false.
+        OwnReach().
         if not seFly(OwnTick@, "0:/shipentry.csv") { set cancelconfirmed to true. }
     }
     if cancelconfirmed {
@@ -12841,20 +12871,7 @@ function OwnEntryAndLand {
         return true.
     }
     set OwnFly to 2.
-    set OwnNear to list(OwnTower).
-    local tl is list().
-    list targets in tl.
-    for tg in tl {
-        if tg <> OwnTower and tg:name:contains("OrbitalLaunchMount") and (tg:position - OwnTower:position):mag < 1000 { OwnNear:add(tg). }
-    }
-    for tw in OwnNear {
-        for ld in list(tw:loaddistance:landed, tw:loaddistance:prelaunch) {
-            set ld:unload to 4000.
-            set ld:load to 3000.
-            set ld:pack to 2400.
-            set ld:unpack to 2200.
-        }
-    }
+    if not RSS { OwnReach(). }
     OwnLook("start").
     when altitude < 2500 then OwnLook("2500").
     when altitude < 1000 then {

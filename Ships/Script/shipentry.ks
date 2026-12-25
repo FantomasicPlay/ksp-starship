@@ -1,6 +1,6 @@
 @lazyglobal off.
 
-local SEP is lexicon("lat", 28.5234, "lng", -80.6350, "end", 5757, "hStart", 78000, "vStart", -214.8, "nrmMax", 60, "lat1", 0, "lng1", 0, "rot", 0, "rotLow", 15000, "rotTop", 40000, "vHor", 7401, "missMax", 25000,
+local SEP is lexicon("lat", 28.5234, "lng", -80.6350, "end", 5757, "hStart", 78000, "vStart", -214.8, "nrmMax", 60, "lat1", 0, "lng1", 0, "rot", 0, "rotEnd", 0, "rotLow", 15000, "rotTop", 40000, "vHor", 7401, "missMax", 25000,
     "hRcs", 40000, "hFine", 62000, "hFix", 60000, "hLog", 90000).
 local SEM is list().
 local SECD is list().
@@ -12,6 +12,8 @@ local SETAB is list().
 if body:radius > 5000000 {
     set SEP["hStart"] to 100000.
     set SEP["vStart"] to -202.04.
+    set SEP["nrmMax"] to 100.
+    set SEP["missMax"] to 85000.
     set SEP["lat0"] to 25.1899.
     set SEP["lng0"] to -113.7672.
     set SEP["hRcs"] to 49000.
@@ -170,6 +172,19 @@ function seAim {
     set SEP["lng"] to g:lng.
 }
 
+function seArms {
+    parameter tg.
+    if body:radius < 5000000 or not tg:loaded { return false. }
+    local b is tg:partsnamedpattern("OLIT[ ._](2|Base)").
+    local c is tg:partsnamedpattern("OLM[ ._]B2|SS[ ._]OLM").
+    if b:length = 0 or c:length = 0 or tg:partsnamedpattern("Chopstick|OLIT[ ._]MZ"):length = 0 { return false. }
+    local u is (tg:position - body:position):normalized.
+    local n is vxcl(u, north:vector):normalized.
+    local a is vxcl(u, c[0]:position - b[0]:position).
+    set SEP["rotEnd"] to seLim(seWrap(181.4 - arctan2(vdot(a, vcrs(u, n)), vdot(a, n))), -80, 80).
+    return true.
+}
+
 function seSpin {
     parameter vq, k, d.
     return vq * cos(d) + vcrs(k, vq) * sin(d) + k * (vdot(k, vq) * (1 - cos(d))).
@@ -188,6 +203,7 @@ function sePoint {
 }
 
 function seLean {
+    parameter side.
     if body:radius < 5000000 { return. }
     if SEP["lat1"] = 0 {
         set SEP["lat1"] to SEP["lat0"].
@@ -201,19 +217,22 @@ function seLean {
     local want is ship:orbit:inclination.
     local best is 1e9.
     local rot is 0.
-    from { local d is 0. } until d > 30 step { set d to d + 0.25. } do {
+    from { local w is 0. } until w > 30 step { set w to w + 0.25. } do {
+        local d is side * w.
         local a is seSpin(p, k, -d).
         local vi is seSpin(dir, k, -d) * SEP["vHor"] + vcrs(a, f[2]) * constant:degtorad * 360 / body:rotationperiod * (body:radius + SEP["hStart"]).
         local up1 is vdot(vi, f[2]).
         local inc is arccos(seLim(abs(vdot(vcrs(a, vi):normalized, f[2])), -1, 1)).
         local e is abs(inc - want) + 0.02 * abs(d).
-        if up1 < 0 { set e to e + 100. }
+        if side > 0 and up1 < 0 { set e to e + 100. }
         if e < best {
             set best to e.
             set rot to d.
         }
     }
     local a is seSpin(p, k, -rot).
+    local vi is seSpin(dir, k, -rot) * SEP["vHor"] + vcrs(a, f[2]) * constant:degtorad * 360 / body:rotationperiod * (body:radius + SEP["hStart"]).
+    set SEP["sl"] to vdot(vi:normalized, (f[2] - a * vdot(a, f[2])):normalized).
     set SEP["rot"] to rot.
     set SEP["lat0"] to arcsin(vdot(a, f[2])).
     set SEP["lng0"] to seWrap(f[3] + arctan2(vdot(a, f[1]), vdot(a, f[0]))).
@@ -249,8 +268,37 @@ function seArrive {
     return list(t1, g:lat, seWrap(g:lng - 360 * (t1 - time:seconds) / body:rotationperiod), mu / h * ec * sin(nu1), g2:lat - g:lat).
 }
 
+function seOff {
+    parameter a.
+    if body:radius < 5000000 { return SEP["lat0"] - a[1]. }
+    local d is arccos(seLim(sin(SEP["lat0"]) * sin(SEP["lat"]) + cos(SEP["lat0"]) * cos(SEP["lat"]) * cos(SEP["lng0"] - SEP["lng"]), -1, 1)).
+    return cos(d) * (SEP["lat0"] - a[1]) + sin(d) * constant:radtodeg * (SEP["sl"] - a[4]).
+}
+
+function seWay {
+    parameter a.
+    if body:radius < 5000000 { return a[4] > 0. }
+    return abs(a[4] - SEP["sl"]) < 0.15.
+}
+
 function seSolve {
-    seLean().
+    if body:radius < 5000000 { return seLook(1). }
+    local a is seLook(-1).
+    local keep is list(SEP["lat0"], SEP["lng0"], SEP["rot"], SEP["sl"]).
+    local b is seLook(1).
+    local ga is a[3] < SEP["missMax"].
+    local gb is b[3] < SEP["missMax"].
+    if gb and (not ga or b[0] < a[0]) or not ga and not gb and b[3] < a[3] { return b. }
+    set SEP["lat0"] to keep[0].
+    set SEP["lng0"] to keep[1].
+    set SEP["rot"] to keep[2].
+    set SEP["sl"] to keep[3].
+    return a.
+}
+
+function seLook {
+    parameter side.
+    seLean(side).
     local rate is 360 / ship:orbit:period - 360 / body:rotationperiod.
     local pro is -120.
     local t0 is time:seconds + 400.
@@ -269,13 +317,13 @@ function seSolve {
             if i > 1 {
                 local d is seArrive(t0, pro, nrm + 10).
                 set a to seArrive(t0, pro, nrm).
-                if abs(d[1] - a[1]) > 0.001 { set nrm to seLim(nrm + 10 * (SEP["lat0"] - a[1]) / (d[1] - a[1]), -SEP["nrmMax"], SEP["nrmMax"]). }
+                if abs(seOff(a) - seOff(d)) > 0.001 { set nrm to seLim(nrm + 10 * seOff(a) / (seOff(a) - seOff(d)), -SEP["nrmMax"], SEP["nrmMax"]). }
             }
             set a to seArrive(t0, pro, nrm).
-            if i = 0 and (a[4] < 0 or abs(SEP["lat0"] - a[1]) > 4) { break. }
+            if i = 0 and (not seWay(a) or abs(seOff(a)) > 4) { break. }
         }
-        if a[0] > 0 and a[4] > 0 {
-            local miss is abs(SEP["lat0"] - a[1]) * constant:degtorad * body:radius.
+        if a[0] > 0 and seWay(a) {
+            local miss is abs(seOff(a)) * constant:degtorad * body:radius.
             if miss < best[3] { set best to list(t0, pro, nrm, miss). }
             if miss < SEP["missMax"] { break. }
         }
@@ -314,7 +362,7 @@ function seState {
     local la is g:lat.
     local lo is g:lng.
     local cr is arctan2(ve, vdot(vv, north:vector)).
-    local turn is SEP["rot"] * seLim((altitude - SEP["rotLow"]) / (SEP["rotTop"] - SEP["rotLow"]), 0, 1).
+    local turn is SEP["rotEnd"] + (SEP["rot"] - SEP["rotEnd"]) * seLim((altitude - SEP["rotLow"]) / (SEP["rotTop"] - SEP["rotLow"]), 0, 1).
     if turn <> 0 {
         local f is seFrame().
         local k is sePoint(f, SEP["lat"], SEP["lng"]).
@@ -407,11 +455,11 @@ function seFly {
     set seIdx to 0.
     set seKd to 0.
     set seKl to 0.
-    if SEP["rot"] > 0 {
+    if SEP["rot"] <> 0 {
         local mid is SEP["rot"].
         local best is 1e9.
         local rot is mid.
-        from { local k is max(0, mid - 5). } until k > mid + 5 step { set k to k + 0.5. } do {
+        from { local k is mid - 5. } until k > mid + 5 step { set k to k + 0.5. } do {
             set SEP["rot"] to k.
             set seIdx to 0.
             local gd is seGuide(seState())[2].
