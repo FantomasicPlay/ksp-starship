@@ -713,6 +713,16 @@ set LandPathKp to 0.1435.
 set LandPathKv to 0.8079.
 set LandPathKa to 1.5932.
 set LandPathTilt to 14.45.
+set LandFlatAlt to 0.
+set LandFlatArm to 10.
+set LandFlatRate to 0.8.
+set LandFlatDamp to 1.
+set LandFlatLead to 0.45.
+set LandFlatTilt to 6.
+set LandFlatGoMin to 7.
+set LandNoseLast to 0.
+set LandNoseWas to v(0,0,0).
+set LandNoseRate to v(0,0,0).
 set GlideAlt to 0.
 set GlideOn to false.
 set GlideVec to v(0,0,0).
@@ -823,6 +833,7 @@ function LandingNumbersReal {
     set LandAimOut to -26.
     set LandAimNear to 47.
     set LandPathOut to 25.
+    set LandFlatAlt to 110.
     set GlideAlt to 6000.
     set CatchRailMid to 7.6.
     set GlideGain to 8.
@@ -3641,6 +3652,11 @@ function LandingGuidance {
     if LandPathOut > 0 {
         set tiltVec to SideApproachTilt(slideTime, aThr, hdg).
         set tiltMax to tan(LandPathTilt).
+        local flatTilt is FinalTilt(slideTime, aThr, hdg).
+        if RadarAlt < LandFlatAlt {
+            set tiltVec to flatTilt.
+            set tiltMax to tan(LandFlatTilt).
+        }
     }
     else if LandingPhase() = 4 {
         local tiltSide is max(-tan(LandTiltCatch), min(tan(LandTiltCatch), vDot(tiltVec, sideDir))).
@@ -3688,6 +3704,35 @@ function SideApproachTilt {
     local qKpa is ship:q * constant:atmtokpa.
     local tiltEff is max(0.4*aThr, aThr - LandLiftLoss*qKpa/(1 + qKpa/4)).
     return vxcl(upv, facing:forevector)/max(0.5, upNose) + jerkCmd*LandJerkLead/tiltEff.
+}
+
+
+function FinalTilt {
+    parameter tEnd, aThr, hdg.
+    local upv is up:vector.
+    local upNose is max(0.5, vDot(facing:forevector, upv)).
+    local nose is vxcl(upv, facing:forevector)/upNose.
+    local dt is time:seconds - LandNoseLast.
+    if dt > 0.04 {
+        if dt > 0.6 set LandNoseRate to v(0,0,0).
+        else set LandNoseRate to LandNoseRate + min(1, dt/0.15)*((nose - LandNoseWas)/dt - LandNoseRate).
+        set LandNoseWas to nose.
+        set LandNoseLast to time:seconds.
+    }
+    local arm is LandFlatArm*Scale.
+    local coreArm is vDot(ship:position - BoosterCore:position, facing:forevector).
+    local miss is TargetError - (arm + coreArm)*nose.
+    local spd is vxcl(upv, velocity:surface) + arm*LandNoseRate.
+    local acc is aThr*nose.
+    local w is LandFlatRate.
+    local jerkCmd is w^3*miss - 3*w^2*spd - 3*w*LandFlatDamp*acc.
+    if LandFlatGoMin > 0 {
+        local tGo is max(LandFlatGoMin, tEnd).
+        local jerkAlong is 60/tGo^3*vDot(miss, hdg) - 36/tGo^2*vDot(spd, hdg) - 9/tGo*vDot(acc, hdg).
+        set jerkCmd to vxcl(hdg, jerkCmd) + jerkAlong*hdg.
+    }
+    if jerkCmd:mag > LandJerkMax set jerkCmd to jerkCmd:normalized*LandJerkMax.
+    return nose + jerkCmd*LandFlatLead/aThr.
 }
 
 
