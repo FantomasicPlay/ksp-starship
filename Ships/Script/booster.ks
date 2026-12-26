@@ -832,10 +832,10 @@ function LandingNumbersReal {
     set LandSmoothSpeed to 95.29.
     set LandAimOut to -26.
     set LandAimNear to 47.
-    set LandPathOut to 25.
+    set LandPathOut to 20.5.
     set LandFlatAlt to 110.
     set GlideAlt to 6000.
-    set CatchRailMid to 7.6.
+    set CatchRailMid to 10.4.
     set GlideGain to 8.
     set GlideLead to 9.
     set GlideBurn to 2.8.

@@ -8573,6 +8573,7 @@ function Launch {
         set runningEngines to list(0,1,2,3,4,5).
         SetLoadDistances(ship, "default").
         set LaunchButtonIsRunning to true.
+        OwnArmsKeep(ship).
         if fullAuto MenuHide().
         set landingzone to latlng(0, 0).
         mainbox:showonly(flightstack).
@@ -12749,7 +12750,7 @@ function OwnTick {
     set message2:text to "<b>Track error:</b> " + round(cmd[2][2] / 1000, 1) + " / " + round(cmd[2][3] / 1000, 1) + " km".
     if RSS and not OwnSeen and altitude > 40000 {
         for tw in OwnNear {
-            if not OwnSeen and seArms(tw) {
+            if not OwnSeen and OwnArmsKeep(tw) {
                 set OwnSeen to true.
                 LogToFile("Own Entry: tower arms seen").
             }
@@ -12771,9 +12772,36 @@ function OwnTick {
     return not cancelconfirmed.
 }
 
+function OwnArmsKeep {
+    parameter tw.
+    if not RSS or not OwnEntryLoaded or not homeconnection:isconnected or not exists("0:/settings.json") { return false. }
+    local az is seArmsAz(tw).
+    if az < 0 { return false. }
+    seArms(az).
+    SaveToSettings("TowerArms", list(tw:geoposition:lat, tw:geoposition:lng, az)).
+    return true.
+}
+
+function OwnArmsKnown {
+    if not homeconnection:isconnected or not exists("0:/settings.json") { return false. }
+    local st is readjson("0:/settings.json").
+    if not st:haskey("TowerArms") { return false. }
+    local ta is st["TowerArms"].
+    if (latlng(ta[0], ta[1]):position - OwnTower:geoposition:position):mag > 200 { return false. }
+    seArms(ta[2]).
+    LogToFile("Own Entry: tower arms from the saved launch, heading " + round(ta[2], 1)).
+    return true.
+}
+
 function OwnReach {
     local far is 3000.
-    if RSS { set far to 150000. }
+    if RSS {
+        set far to 150000.
+        if OwnSeen or OwnArmsKnown() {
+            set OwnSeen to true.
+            set far to 15000.
+        }
+    }
     set OwnNear to list(OwnTower).
     local tl is list().
     list targets in tl.
@@ -12927,6 +12955,12 @@ function OwnEntryAndLand {
     LogToFile("Own Landing finished").
     set message1:text to "<b>Own Landing finished</b>".
     setflaps(0, 0, 0, 0).
+    for tw in OwnNear {
+        for ld in list(tw:loaddistance:landed, tw:loaddistance:prelaunch) {
+            set ld:load to 2500.
+            set ld:unload to 3000.
+        }
+    }
     wait 7.
     sendMessage(OwnTower, "MechazillaPushers,0,0.4,0.3,false").
     sendMessage(OwnTower, ("MechazillaStabilizers," + maxstabengage)).

@@ -172,17 +172,21 @@ function seAim {
     set SEP["lng"] to g:lng.
 }
 
-function seArms {
+function seArmsAz {
     parameter tg.
-    if body:radius < 5000000 or not tg:loaded { return false. }
+    if body:radius < 5000000 or not tg:loaded { return -1. }
     local b is tg:partsnamedpattern("OLIT[ ._](2|Base)").
     local c is tg:partsnamedpattern("OLM[ ._]B2|SS[ ._]OLM").
-    if b:length = 0 or c:length = 0 or tg:partsnamedpattern("Chopstick|OLIT[ ._]MZ"):length = 0 { return false. }
+    if b:length = 0 or c:length = 0 or tg:partsnamedpattern("Chopstick|OLIT[ ._]MZ"):length = 0 { return -1. }
     local u is (tg:position - body:position):normalized.
     local n is vxcl(u, north:vector):normalized.
     local a is vxcl(u, c[0]:position - b[0]:position).
-    set SEP["rotEnd"] to seLim(seWrap(181.4 - arctan2(vdot(a, vcrs(u, n)), vdot(a, n))), -80, 80).
-    return true.
+    return mod(arctan2(vdot(a, vcrs(u, n)), vdot(a, n)) + 360, 360).
+}
+
+function seArms {
+    parameter az.
+    set SEP["rotEnd"] to seLim(seWrap(181.4 - az), -80, 80).
 }
 
 function seSpin {
