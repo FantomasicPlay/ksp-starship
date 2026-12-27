@@ -696,12 +696,23 @@ set InsBusy to false.
 set InsGoal to 0.
 set InsNote to 0.
 set InsAt to 0.
+set InsUp to false.
+set InsPe to 20000.
+if RSS { set InsPe to -40000. }
+set InsArc to 72.
+set InsAcc to 19.6.
+set InsA to 0.
+set InsB to 0.
+set InsT to 0.
+set InsTgo to 300.
+set InsMiss to list(0, 0).
+set InsEnd to list(0, 0, 0, 0).
 set InsTry to 0.
 set InsThr to 0.
 set InsDir to facing:forevector.
 set InsBase to TargetAp.
 if RSS { set InsBase to 225000. }
-if homeconnection:isconnected and exists("0:/settings.json") and ship:status = "ORBITING" {
+if homeconnection:isconnected and exists("0:/settings.json") and (ship:status = "ORBITING" or ship:status = "SUB_ORBITAL") {
     local st is readjson("0:/settings.json").
     if st:haskey("InsertionGoal") {
         if st["InsertionGoal"][1] = core:part:uid { set InsGoal to st["InsertionGoal"][0]. }
@@ -2305,6 +2316,7 @@ function WriteShipTelemetry {
             }
         }
     }
+    if InsUp and not secoDone and not Boosterconnected { set evsceta to round(sMet + InsTgo + InsT - time:seconds, 1). }
     set sTxt to sTxt + ",""evsecoeta"":" + evsceta.
     set sTxt to sTxt + ",""engact"":" + sEngAct.
     set sTxt to sTxt + ",""steerr"":" + round(SteeringManager:angleerror, 2).
@@ -8592,11 +8604,21 @@ function Launch {
         set LaunchButtonIsRunning to true.
         OwnArmsKeep(ship).
         set InsGoal to 0.
+        set InsTry to 0.
+        set InsUp to false.
         if TargetShip = 0 {
             set InsGoal to TargetAp.
             if TargetAp > InsBase + 3000 {
                 set TargetAp to InsBase.
-                hudtext("Target orbit " + round(InsGoal / 1000) + " km: insertion burn after MECO", 12, 2, 22, green, false).
+                if ship:body:atm:exists {
+                    set InsUp to true.
+                    set InsA to 0.
+                    set InsB to 0.
+                    set InsT to time:seconds.
+                    set InsTgo to 300.
+                    InsAim().
+                }
+                hudtext("Target orbit " + round(InsGoal / 1000) + " km: insertion burn after SECO", 12, 2, 22, green, false).
             }
         }
         if fullAuto MenuHide().
@@ -9610,7 +9632,7 @@ function Launch {
                 set HotstageSwitch to false.
             }
 
-            when altitude > 0.72*TargetAp then {
+            when altitude > 0.72*TargetAp or InsUp and time:seconds > HotStageTime + 110 then {
                 set LaunchRollVector to heading(mod(myAzimuth - 270, 360),0):vector.
                 if vang(north:vector, LaunchRollVector) > 270 {
                     set LaunchRollVector to -LaunchRollVector.
@@ -9633,6 +9655,7 @@ function Launch {
             clearscreen.
             SendPing().
             BackGroundUpdate().
+            if InsUp and not Boosterconnected { InsPlan(). }
             LaunchLabelData().
             wait 0.1.
         }
@@ -9673,18 +9696,21 @@ function Launch {
         }
         if InsGoal > 0 and not AbortLaunchInProgress and ship:body:atm:exists {
             SaveToSettings("InsertionGoal", list(InsGoal, core:part:uid)).
-            InsBurn(0).
+            if InsUp { InsCoast(). }
+            else { InsBurn(0). }
         }
         sas on.
         set message1:text to "<b>Current Orbit:</b>  " + round(APOAPSIS / 1000, 1) + "km x " + round(PERIAPSIS / 1000, 1) + "km".
-        set message2:text to "<b>Orbit achieved!</b>".
+        if InsUp { set message2:text to "<b>Coasting to insertion burn</b>". }
+        else { set message2:text to "<b>Orbit achieved!</b>". }
         set message3:text to "<b>Launch Program completed..</b>".
         wait 0.001.
         HideEngineToggles(1).
         wait 0.001.
         Droppriority().
         rcs off.
-        HUDTEXT("Ship: Orbit achieved! Interface shutdown commanded..", 10, 2, 22, green, false).
+        if InsUp { HUDTEXT("Ship: SECO, coasting to insertion burn", 10, 2, 22, green, false). }
+        else { HUDTEXT("Ship: Orbit achieved! Interface shutdown commanded..", 10, 2, 22, green, false). }
         wait 0.001.
         set ship:name to ("Starship " + ShipType + " Orbit").
         set textbox:style:bg to "starship_img/starship_main_square_bg".
@@ -9719,6 +9745,17 @@ function LaunchThrottle {
                         - ((apoapsis - BoosterAp) / BoosterThrottleDownAlt),0.5),0.5).
         }
     }
+    else if InsUp {
+        set MaxAccel to max(ship:availablethrust / ship:mass, 0.000001).
+        if quickengine2:pressed {
+            set deltaV to InsLeft().
+            if BurnComplete or deltaV < 0.15 * ship:thrust / ship:mass {
+                set thr to 0.
+                set BurnComplete to true.
+            }
+            else { set thr to InsLim(InsAcc / MaxAccel, 0.43, 1). }
+        }
+    }
     else {
         set ApoapsisVelocity to sqrt(ship:body:mu * ((2 / (ship:body:radius + APOAPSIS)) - (1 / ship:obt:semimajoraxis))).
         if MaintainVS {
@@ -9739,17 +9776,7 @@ function LaunchThrottle {
             else {
                 set MaxAccel to max(ship:availablethrust / (ship:mass), 0.000001).
             }
-            if InsGoal > TargetAp + 3000 and periapsis > (ship:body:atm:height + TargetAp) / 2 {
-                local more is vdot(InsWant(), velocity:orbit:normalized).
-                if BurnComplete or more < 0.25 * ship:thrust / ship:mass {
-                    set thr to 0.
-                    set BurnComplete to true.
-                }
-                else {
-                    set thr to max(min(DesiredAccel / MaxAccel, more / MaxAccel), 0.33).
-                }
-            }
-            else if periapsis < altitude - OrbitPrecision {
+            if periapsis < altitude - OrbitPrecision {
                 if apoapsis < targetap + 7500 {
                     if apoapsis < targetap or MaintainVS and verticalspeed < 0 {
                         if STOCK {
@@ -9963,6 +9990,11 @@ Function LaunchSteering {
             }
         }
         set result to lookdirup(heading(myAzimuth + 3 * TargetError, targetpitch):vector, LaunchRollVector).
+    }
+    else if InsUp and not Boosterconnected {
+        print "Insertion pitch: " + round(InsPitch(), 1) + "  to SECO: " + round(InsTgo) + " s  miss: " + round(InsMiss[0]) + " m".
+        set result to lookdirup(heading(myAzimuth + 3 * TargetError, InsPitch()):vector, LaunchRollVector).
+        rcs on.
     }
     else {
         set ProgradeAngle to 90 - vAng(up:vector,prograde:forevector).
@@ -11868,7 +11900,6 @@ function BackGroundUpdate {
                 attitudebutton:hide().
             }
             if SwOn { SwTick(). }
-            if InsGoal > 0 { InsWatch(). }
             set prevCalcTime to time:seconds.
         }
         if orbitbutton:pressed {updateOrbit().}
@@ -11879,6 +11910,7 @@ function BackGroundUpdate {
         if towerbutton:pressed {updateTower().}
         if maneuverbutton:pressed {updateManeuver().}
         set BGUisRunning to false.
+        if InsGoal > 0 { InsWatch(). }
     }
 }
 
@@ -12741,6 +12773,120 @@ function OwnWait {
 }
 
 
+function InsLim {
+    parameter x, a, b.
+    return max(a, min(b, x)).
+}
+
+function InsAim {
+    local mu is body:mu.
+    local ra is body:radius + InsGoal.
+    local rp is body:radius + InsPe.
+    local ec is (ra - rp) / (ra + rp).
+    local p is 2 * ra * rp / (ra + rp).
+    local hm is sqrt(mu * p).
+    local re is p / (1 - ec * cos(InsArc)).
+    set InsEnd to list(re - body:radius, mu / hm * ec * sin(InsArc), hm / re, -mu / (ra + rp)).
+}
+
+function InsLeft {
+    return sqrt(max(1, 2 * (InsEnd[3] + body:mu / (body:radius + altitude)))) - velocity:orbit:mag.
+}
+
+function InsPlan {
+    if ship:availablethrust < 20 { return. }
+    local t0 is time:seconds.
+    local mu is body:mu.
+    local rb is body:radius.
+    local h is altitude.
+    local vz is verticalspeed.
+    local vh is vxcl(up:vector, velocity:orbit):mag.
+    local am is ship:availablethrust / ship:mass.
+    local a0 is InsA + InsB * (t0 - InsT).
+    local dt is InsLim(InsTgo / 20, 1, 20).
+    local t is 0.
+    local b0 is 0.
+    local b1 is 0.
+    local c0 is 0.
+    local c1 is 0.
+    local go is true.
+    until not go or t > 600 {
+        local rr is rb + h.
+        local want is sqrt(max(1, 2 * (InsEnd[3] + mu / rr))) - sqrt(vh * vh + vz * vz).
+        local a is am * InsLim(InsAcc / am, 0.43, 1).
+        local st is dt.
+        if want < a * dt {
+            set st to max(0, want / a).
+            set go to false.
+        }
+        local qq is mu / rr / rr - vh * vh / rr.
+        local sn is InsLim(a0 + InsB * (t + st / 2) + qq / a, -0.5, 0.9).
+        set c0 to c0 + b0 * st + a * st * st / 2.
+        set c1 to c1 + b1 * st + a * (t + st / 2) * st * st / 2.
+        set b0 to b0 + a * st.
+        set b1 to b1 + a * (t + st / 2) * st.
+        local dz is (a * sn - qq) * st.
+        set h to h + (vz + dz / 2) * st.
+        set vh to vh + (a * sqrt(1 - sn * sn) - vz * vh / rr) * st.
+        set vz to vz + dz.
+        set am to am / (1 - a / 3600 * st).
+        set t to t + st.
+    }
+    set InsTgo to t.
+    if t < 10 { return. }
+    local d is b0 * c1 - b1 * c0.
+    if abs(d) < 1 { return. }
+    local y0 is InsEnd[1] - vz.
+    local y1 is InsEnd[0] - h.
+    set InsMiss to list(y1, y0).
+    local nb is InsB + (b0 * y1 - c0 * y0) / d.
+    set InsA to InsLim(a0 + (y0 * c1 - b1 * y1) / d, -1.2, 1.2).
+    set InsB to InsLim(nb, -0.02, 0.02).
+    set InsT to t0.
+}
+
+function InsPitch {
+    local rr is body:radius + altitude.
+    local vh is vxcl(up:vector, velocity:orbit):mag.
+    local am is max(5, ship:availablethrust / ship:mass).
+    local a is am * InsLim(InsAcc / am, 0.43, 1).
+    return arcsin(InsLim(InsA + InsB * (time:seconds - InsT) + (body:mu / rr / rr - vh * vh / rr) / a, -0.5, 0.9)).
+}
+
+function InsCoast {
+    set InsBusy to true.
+    set InsAt to 0.
+    set cancelconfirmed to false.
+    InhibitButtons(1, 1, 0).
+    set runningprogram to "Orbit Trim".
+    LogToFile("SECO: orbit " + round(apoapsis / 1000, 1) + " x " + round(periapsis / 1000, 1) + ", altitude " + round(altitude / 1000, 1) + ", vertical " + round(verticalspeed)).
+    sas off.
+    rcs on.
+    set InsDir to facing:forevector.
+    local roof is facing:topvector.
+    lock steering to lookdirup(InsDir, roof).
+    local t0 is time:seconds.
+    until cancelconfirmed or time:seconds > t0 + 60 or abs(apoapsis - InsGoal) < 500 {
+        local gap is InsLim((InsGoal - apoapsis) / 3000, -1, 1).
+        if abs(gap) < 0.2 { set gap to 0.2 * gap / abs(gap). }
+        local push is prograde:forevector * gap.
+        set ship:control:translation to v(vdot(push, facing:starvector), vdot(push, facing:topvector), vdot(push, facing:forevector)).
+        BackGroundUpdate().
+        wait 0.
+    }
+    set ship:control:translation to v(0, 0, 0).
+    unlock steering.
+    rcs off.
+    sas on.
+    LogToFile("Coast: orbit " + round(apoapsis / 1000, 1) + " x " + round(periapsis / 1000, 1)).
+    if not (KUniverse:activevessel = ship) {
+        if not (defined Booster) or Booster:isdead or Booster:altitude < 1000 and Booster:velocity:surface:mag < 2 { KUniverse:forceactive(ship). }
+        else { hudtext("Switch to the ship before the insertion burn", 15, 2, 24, yellow, false). }
+    }
+    if cancelconfirmed { InsStop(). }
+    set InsBusy to false.
+}
+
 function InsWant {
     local hr is body:radius + altitude.
     local hg is body:radius + InsGoal.
@@ -12808,17 +12954,21 @@ function InsBurn {
         BackGroundUpdate().
         wait 0.
     }
+    local sub is periapsis < body:atm:height.
+    local lit is not sub.
     if big and not cancelconfirmed and vang(facing:forevector, InsWant()) < 15 {
+        set lit to true.
         if not InsSpin(true) and not cancelconfirmed {
             hudtext("VAC engines did not start: using sea level engines", 10, 2, 22, yellow, false).
             if not InsSpin(false) and not cancelconfirmed {
-                hudtext("No engine started: finishing on RCS", 10, 2, 22, red, false).
+                set lit to false.
+                if not sub { hudtext("No engine started: finishing on RCS", 10, 2, 22, red, false). }
             }
         }
     }
     set InsDir to facing:forevector.
     set t0 to time:seconds.
-    until cancelconfirmed or time:seconds > t0 + 150 {
+    until cancelconfirmed or not lit and sub or time:seconds > t0 + 150 {
         local w is InsWant().
         local climb is vdot(w, up:vector).
         if abs(climb) < 0.7 { set w to w - climb * up:vector. }
@@ -12836,11 +12986,17 @@ function InsBurn {
     sas on.
     LogToFile(label + " finished: orbit " + round(apoapsis / 1000, 1) + " x " + round(periapsis / 1000, 1)).
     if cancelconfirmed { InsStop(). }
+    else if sub and not lit {
+        hudtext("Insertion burn failed: ship comes down in the ocean", 20, 2, 24, red, false).
+        InsStop().
+    }
     set InsBusy to false.
 }
 
 function InsWatch {
-    if InsBusy or ship:status <> "ORBITING" or LaunchButtonIsRunning or LandButtonIsRunning or AttitudeIsRunning { return. }
+    local sub is ship:status = "SUB_ORBITAL".
+    if InsBusy or not sub and ship:status <> "ORBITING" or LaunchButtonIsRunning or LandButtonIsRunning or AttitudeIsRunning { return. }
+    if PerformingManeuver or AutodockingIsRunning or ClosingIsRunning or ShipIsDocked { return. }
     if hasnode or not (KUniverse:activevessel = ship) { return. }
     local ea is abs(apoapsis - InsGoal).
     local ep is abs(periapsis - InsGoal).
@@ -12852,6 +13008,18 @@ function InsWatch {
     local wt is min(eta:apoapsis, eta:periapsis).
     if ea < 1500 { set wt to eta:apoapsis. }
     else if ep < 1500 { set wt to eta:periapsis. }
+    if sub {
+        set wt to eta:apoapsis.
+        if verticalspeed < -20 {
+            InsStop().
+            return.
+        }
+        if verticalspeed < 0 { set wt to 0. }
+        else {
+            local ra is body:radius + apoapsis.
+            set wt to max(0, wt - (sqrt(body:mu / ra) - sqrt(max(0, body:mu * (2 / ra - 1 / ship:orbit:semimajoraxis)))) / 20).
+        }
+    }
     set InsAt to time:seconds + wt.
     if wt > 90 {
         TimeWarp(time:seconds + wt, 75).
@@ -12861,7 +13029,7 @@ function InsWatch {
         }
         return.
     }
-    if wt < 25 { return. }
+    if wt < 25 and not sub { return. }
     set InsTry to InsTry + 1.
     if InsTry > 4 {
         hudtext("Insertion stopped after 4 burns", 10, 2, 22, yellow, false).

@@ -974,6 +974,7 @@ function SwPhase {
         if altitude > 280 { return list(1, 6, "Landing burn", "Final approach", t, false). }
         return list(1, 7, "Final approach", "Catch", t, false).
     }
+    if InsGoal > 0 and InsAt > time:seconds and not LandButtonIsRunning { return list(0, 5, "Coast", "Insertion burn", "T-" + SwClock(InsAt - time:seconds), false). }
     local down is st = "FLYING" and verticalspeed < 0 or st = "SUB_ORBITAL" or OwnFly = 1 or periapsis < 60000 and altitude > 1000.
     if down {
         if LandingBurnStarted and altitude < 3000 { return list(1, 6, "Landing burn", "Catch", "", false). }
@@ -986,7 +987,6 @@ function SwPhase {
         if Boosterconnected { return list(0, 0, "Ready to launch", "Liftoff", "", false). }
         return list(1, 9, "Landed", "", "", false).
     }
-    if InsGoal > 0 and InsAt > time:seconds { return list(0, 5, "Orbit", "Insertion burn", "T-" + SwClock(InsAt - time:seconds), false). }
     return list(0, 5, "Orbit", "Deorbit", "", false).
 }
 
