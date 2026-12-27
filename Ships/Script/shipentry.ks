@@ -13,7 +13,7 @@ if body:radius > 5000000 {
     set SEP["hStart"] to 100000.
     set SEP["vStart"] to -202.04.
     set SEP["nrmMax"] to 40.
-    set SEP["missMax"] to 170000.
+    set SEP["missMax"] to 160000.
     set SEP["missK"] to 2.8.
     set SEP["lat0"] to 25.1899.
     set SEP["lng0"] to -113.7672.
@@ -288,6 +288,8 @@ function seWay {
 
 function seSolve {
     if body:radius < 5000000 { return seLook(1). }
+    local z is sePass(0).
+    if z[3] < SEP["missMax"] and z[0] < time:seconds + 90000 { return z. }
     local a is sePass(40).
     if a[3] < SEP["missMax"] and a[0] < time:seconds + 90000 { return a. }
     local b is sePass(100).

@@ -692,6 +692,8 @@ set SwOn to false.
 set OwnEntryBusy to false.
 set OwnFly to 0.
 set OwnBurnLead to 9.
+set OwnTurn to 0.
+set OwnDir to facing.
 set InsBusy to false.
 set InsGoal to 0.
 set InsNote to 0.
@@ -13201,6 +13203,29 @@ function OwnReach {
     }
 }
 
+function OwnHold {
+    if OwnTurn = 0 {
+        if kuniverse:timewarp:warp > 0 { set kuniverse:timewarp:warp to 0. }
+        if not kuniverse:timewarp:issettled { return. }
+        set OwnTurn to time:seconds.
+        set steeringmanager:maxstoppingtime to 0.7.
+        set message1:text to "<b>Own Entry: holding the entry attitude</b>".
+        LogToFile("Own Entry: turning to the entry attitude at " + round(altitude / 1000) + " km").
+        sas off.
+        OwnFace().
+        lock steering to OwnDir.
+    }
+    OwnFace().
+    if steeringmanager:angleerror > 6 or steeringmanager:angleerror < -6 or abs(steeringmanager:rollerror) > 15 { rcs on. }
+    else if abs(steeringmanager:angleerror) < 3 and abs(steeringmanager:rollerror) < 6 and ship:angularvel:mag < 0.02 { rcs off. }
+}
+
+function OwnFace {
+    local along is ship:velocity:surface:normalized.
+    local lift is vxcl(along, up:vector):normalized.
+    set OwnDir to lookdirup(along * cos(70) + lift * sin(70), lift * cos(70) - along * sin(70)).
+}
+
 function OwnEntryAndLand {
     set OwnEntryBusy to true.
     if InsGoal > 0 { InsStop(). }
@@ -13234,19 +13259,28 @@ function OwnEntryAndLand {
     lock throttle to 0.
     set message1:text to "<b>Own Entry: coasting to the atmosphere</b>".
     local top is 95000.
-    if RSS { set top to 105000. }
+    local turn is 110000.
+    if RSS {
+        set top to 105000.
+        set turn to 160000.
+    }
+    set OwnTurn to 0.
     until altitude < top or cancelconfirmed {
+        if altitude < turn { OwnHold(). }
         BackGroundUpdate().
         wait 0.1.
     }
     local onTrack is seOnTrack().
     until onTrack or altitude < 95000 or cancelconfirmed {
+        OwnHold().
         BackGroundUpdate().
         wait 0.1.
         set onTrack to seOnTrack().
     }
     if not cancelconfirmed and not onTrack {
         LogToFile("Own Entry: too far from the plan, old program takes over").
+        rcs off.
+        unlock steering.
         hudtext("Own landing: too far from the plan. Old landing is flying", 20, 2, 22, red, false).
         return false.
     }
