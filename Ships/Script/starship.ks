@@ -707,6 +707,7 @@ set InsT to 0.
 set InsTgo to 300.
 set InsMiss to list(0, 0).
 set InsEnd to list(0, 0, 0, 0).
+set InsEng to 1.
 set InsTry to 0.
 set InsThr to 0.
 set InsDir to facing:forevector.
@@ -12898,22 +12899,59 @@ function InsStop {
     SaveToSettings("InsertionGoal", list(0, "")).
 }
 
+function InsPush {
+    if InsEng > 2 or not SLEngines[InsEng]:hassuffix("activate") { return facing:forevector. }
+    return (ship:position - SLEngines[InsEng]:position):normalized.
+}
+
+function InsNose {
+    parameter w.
+    return w:normalized + facing:forevector - InsPush().
+}
+
+function InsAccel {
+    if InsEng > 2 or not SLEngines[InsEng]:hassuffix("activate") { return 5. }
+    return max(1, min(5, SLEngines[InsEng]:possiblethrust / ship:mass)).
+}
+
+function InsOut {
+    parameter out.
+    from { local i is 0. } until i > 2 step { set i to i + 1. } do {
+        if SLEngines[i]:hassuffix("activate") and SLEngines[i]:hasmodule("ModuleSEPRaptor") {
+            local md is SLEngines[i]:getmodule("ModuleSEPRaptor").
+            if out {
+                if md:hasaction("enable actuate out") { md:doaction("enable actuate out", true). }
+                if i = InsEng and md:hasfield("actuate limit") { md:setfield("actuate limit", 100 * vang(InsPush(), facing:forevector) / 11). }
+            }
+            else {
+                if md:hasaction("disable actuate out") { md:doaction("disable actuate out", true). }
+                if md:hasfield("actuate limit") { md:setfield("actuate limit", 100). }
+            }
+        }
+    }
+}
+
 function InsSpin {
-    parameter vac.
+    parameter nr.
+    set InsEng to nr.
+    if nr < 3 and not SLEngines[nr]:hassuffix("activate") { return false. }
     set InsThr to 0.
     lock throttle to InsThr.
-    if vac { set quickengine3:pressed to true. }
-    else { set quickengine2:pressed to true. }
+    if nr > 2 { set quickengine3:pressed to true. }
+    else {
+        InsOut(true).
+        SLEngines[nr]:activate.
+    }
     local t0 is time:seconds.
     until cancelconfirmed {
         local w is InsWant().
-        local left is vdot(w, facing:forevector).
-        if left < 0.8 or w:mag < 1 { break. }
+        local left is vdot(w, InsPush()).
+        if left < 0.5 or w:mag < 0.7 { break. }
         local acc is max(0.5, ship:availablethrust / ship:mass).
-        set InsThr to max(0.01, min(1, min(10, left) / acc)).
-        if w:mag > 4 { set InsDir to w. }
+        set InsThr to max(0.03, min(1, min(5, left * 1.5) / acc)).
+        if w:mag > 4 { set InsDir to InsNose(w). }
         if time:seconds > t0 + 3 and ship:thrust < 20 { break. }
-        if time:seconds > t0 + 120 { break. }
+        if time:seconds > t0 + 150 { break. }
         set message3:text to "<b>Remaining:</b>  " + round(w:mag, 1) + " m/s".
         BackGroundUpdate().
         wait 0.
@@ -12921,6 +12959,10 @@ function InsSpin {
     local ok is ship:thrust >= 20 or InsWant():mag < 4.
     set InsThr to 0.
     wait 0.
+    if nr < 3 {
+        SLEngines[nr]:shutdown.
+        InsOut(false).
+    }
     ShutDownAllEngines().
     return ok.
 }
@@ -12942,13 +12984,14 @@ function InsBurn {
     sas off.
     rcs on.
     local big is InsWant():mag > 5.
-    if big { set InsDir to InsWant(). }
+    set InsEng to 1.
+    if big { set InsDir to InsNose(InsWant()). }
     else { set InsDir to facing:forevector. }
     local roof is facing:topvector.
     lock steering to lookdirup(InsDir, roof).
     local t0 is time:seconds.
     until cancelconfirmed or time:seconds > max(tMid, t0 + 90) {
-        if big { set InsDir to InsWant(). }
+        if big { set InsDir to InsNose(InsWant()). }
         if time:seconds >= tMid and (not big or vang(facing:forevector, InsDir) < 3) { break. }
         if tMid > time:seconds { set message3:text to "<b>Burn in:</b>  " + round(tMid - time:seconds) + " s". }
         BackGroundUpdate().
@@ -12957,14 +13000,14 @@ function InsBurn {
     local sub is periapsis < body:atm:height.
     local lit is not sub.
     if big and not cancelconfirmed and vang(facing:forevector, InsWant()) < 15 {
-        set lit to true.
-        if not InsSpin(true) and not cancelconfirmed {
-            hudtext("VAC engines did not start: using sea level engines", 10, 2, 22, yellow, false).
-            if not InsSpin(false) and not cancelconfirmed {
-                set lit to false.
-                if not sub { hudtext("No engine started: finishing on RCS", 10, 2, 22, red, false). }
+        set lit to false.
+        for nr in list(1, 2, 0, 3) {
+            if not lit and not cancelconfirmed {
+                set lit to InsSpin(nr).
+                if not lit and nr < 3 { hudtext("Raptor " + nr + " did not start: trying the next one", 8, 2, 22, yellow, false). }
             }
         }
+        if not lit and not sub { hudtext("No engine started: finishing on RCS", 10, 2, 22, red, false). }
     }
     set InsDir to facing:forevector.
     set t0 to time:seconds.
@@ -13017,7 +13060,7 @@ function InsWatch {
         if verticalspeed < 0 { set wt to 0. }
         else {
             local ra is body:radius + apoapsis.
-            set wt to max(0, wt - (sqrt(body:mu / ra) - sqrt(max(0, body:mu * (2 / ra - 1 / ship:orbit:semimajoraxis)))) / 20).
+            set wt to max(0, wt - (sqrt(body:mu / ra) - sqrt(max(0, body:mu * (2 / ra - 1 / ship:orbit:semimajoraxis)))) / 2 / InsAccel()).
         }
     }
     set InsAt to time:seconds + wt.
