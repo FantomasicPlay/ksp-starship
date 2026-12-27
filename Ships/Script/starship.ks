@@ -506,8 +506,8 @@ if RSS {
     set FuelBalanceSpeed to 180.
     set RollVector to heading(270,0):vector.
     set SafeAltOverLZ to 10000.
-    set OriginalTargetAp to 225000.
-    set TargetAp to 225000.
+    set OriginalTargetAp to 275000.
+    set TargetAp to 275000.
     set RCSThrust to 100.
     set RCSBurnTimeLimit to 120.
     set VentRate to 183.55.
@@ -692,6 +692,21 @@ set SwOn to false.
 set OwnEntryBusy to false.
 set OwnFly to 0.
 set OwnBurnLead to 9.
+set InsBusy to false.
+set InsGoal to 0.
+set InsNote to 0.
+set InsAt to 0.
+set InsTry to 0.
+set InsThr to 0.
+set InsDir to facing:forevector.
+set InsBase to TargetAp.
+if RSS { set InsBase to 225000. }
+if homeconnection:isconnected and exists("0:/settings.json") and ship:status = "ORBITING" {
+    local st is readjson("0:/settings.json").
+    if st:haskey("InsertionGoal") {
+        if st["InsertionGoal"][1] = core:part:uid { set InsGoal to st["InsertionGoal"][0]. }
+    }
+}
 if homeconnection:isconnected {
     if exists("0:/shipentry.ks") and exists("0:/shipland.ks") {
         runoncepath("0:/shipentry.ks").
@@ -6682,7 +6697,7 @@ set execute:onclick to {
 set cancel:onclick to {
     LogToFile("Cancel button clicked").
     if not InhibitCancel {
-        if LandButtonIsRunning or LaunchButtonIsRunning or AutodockingIsRunning or PerformingManeuver or ClosingIsRunning {
+        if InsBusy or LandButtonIsRunning or LaunchButtonIsRunning or AutodockingIsRunning or PerformingManeuver or ClosingIsRunning {
             LogToFile("Cancelling").
             set cancelconfirmed to 1.
             set cancel:pressed to false.
@@ -6791,13 +6806,13 @@ set launchbutton:ontoggle to {
                             until false {
                                 for tship in ShipsInOrbit {
                                     if RSS {
-                                        set message1:text to "<b>Launch to Intercept Orbit</b>  (± " + ((targetap - 10000) / 1000) + "km, " + round(tship:orbit:inclination, 2) + "°)".
+                                        set message1:text to "<b>Launch to Intercept Orbit</b>  (± " + ((min(targetap, InsBase) - 10000) / 1000) + "km, " + round(tship:orbit:inclination, 2) + "°)".
                                     }
                                     else if KSRSS {
-                                        set message1:text to "<b>Launch to Intercept Orbit</b>  (± " + ((targetap - 5000) / 1000) + "km, " + round(tship:orbit:inclination, 2) + "°)".
+                                        set message1:text to "<b>Launch to Intercept Orbit</b>  (± " + ((min(targetap, InsBase) - 5000) / 1000) + "km, " + round(tship:orbit:inclination, 2) + "°)".
                                     }
                                     else {
-                                        set message1:text to "<b>Launch to Intercept Orbit</b>  (± " + ((targetap - 2500) / 1000) + "km, " + round(tship:orbit:inclination, 2) + "°)".
+                                        set message1:text to "<b>Launch to Intercept Orbit</b>  (± " + ((min(targetap, InsBase) - 2500) / 1000) + "km, " + round(tship:orbit:inclination, 2) + "°)".
                                     }
                                     set message2:text to "<b>Rendezvous Target:  <size=17><color=green>" + tship:name + "</color></size></b>".
                                     set message3:text to "<b>Confirm <color=white>or</color> Cancel?</b>".
@@ -6876,13 +6891,13 @@ set launchbutton:ontoggle to {
                         }
                         if not (TargetShip = 0) {
                             if RSS {
-                                set targetap to targetap - 10000.
+                                set targetap to min(targetap, InsBase) - 10000.
                             }
                             else if KSRSS {
-                                set targetap to targetap - 5000.
+                                set targetap to min(targetap, InsBase) - 5000.
                             }
                             else {
-                                set targetap to targetap - 2500.
+                                set targetap to min(targetap, InsBase) - 2500.
                             }
                             set message1:text to "<b>Launch to Intercept Orbit</b>  (± " + (targetap / 1000) + "km, " + round(TargetShip:orbit:inclination, 2) + "°)".
                             set message2:text to "<b>Target Ship:  <color=green>" + TargetShip:name + "</color></b>".
@@ -7584,7 +7599,9 @@ set landbutton:ontoggle to {
                                         return.
                                     }
                                     LogToFile("Own De-Orbit: pro " + round(OwnBurn[1], 1) + " nrm " + round(OwnBurn[2], 1) + " miss " + round(OwnBurn[3])).
-                                    if OwnBurn[0] > 0 and OwnBurn[3] < 90000 {
+                                    local missCap is 90000.
+                                    if RSS { set missCap to 175000. }
+                                    if OwnBurn[0] > 0 and OwnBurn[3] < missCap {
                                         ShowHomePage().
                                         PerformBurn(timestamp(OwnBurn[0]), OwnBurn[1], OwnBurn[2], 0, "DeOrbit").
                                         ReEntryAndLand().
@@ -8574,6 +8591,14 @@ function Launch {
         SetLoadDistances(ship, "default").
         set LaunchButtonIsRunning to true.
         OwnArmsKeep(ship).
+        set InsGoal to 0.
+        if TargetShip = 0 {
+            set InsGoal to TargetAp.
+            if TargetAp > InsBase + 3000 {
+                set TargetAp to InsBase.
+                hudtext("Target orbit " + round(InsGoal / 1000) + " km: insertion burn after MECO", 12, 2, 22, green, false).
+            }
+        }
         if fullAuto MenuHide().
         set landingzone to latlng(0, 0).
         mainbox:showonly(flightstack).
@@ -9646,6 +9671,10 @@ function Launch {
         if not (LiftOffTime = 0) {
             LogToFile("Circularization Burn Finished. Time since Lift-Off: " + timeSpanCalculator(time:seconds - LiftOffTime)).
         }
+        if InsGoal > 0 and not AbortLaunchInProgress and ship:body:atm:exists {
+            SaveToSettings("InsertionGoal", list(InsGoal, core:part:uid)).
+            InsBurn(0).
+        }
         sas on.
         set message1:text to "<b>Current Orbit:</b>  " + round(APOAPSIS / 1000, 1) + "km x " + round(PERIAPSIS / 1000, 1) + "km".
         set message2:text to "<b>Orbit achieved!</b>".
@@ -9710,7 +9739,17 @@ function LaunchThrottle {
             else {
                 set MaxAccel to max(ship:availablethrust / (ship:mass), 0.000001).
             }
-            if periapsis < altitude - OrbitPrecision {
+            if InsGoal > TargetAp + 3000 and periapsis > (ship:body:atm:height + TargetAp) / 2 {
+                local more is vdot(InsWant(), velocity:orbit:normalized).
+                if BurnComplete or more < 0.25 * ship:thrust / ship:mass {
+                    set thr to 0.
+                    set BurnComplete to true.
+                }
+                else {
+                    set thr to max(min(DesiredAccel / MaxAccel, more / MaxAccel), 0.33).
+                }
+            }
+            else if periapsis < altitude - OrbitPrecision {
                 if apoapsis < targetap + 7500 {
                     if apoapsis < targetap or MaintainVS and verticalspeed < 0 {
                         if STOCK {
@@ -9946,7 +9985,7 @@ Function LaunchSteering {
             set vSpeedCorrection to vSpeedPID:update(time:seconds, verticalspeed^3).
 
             set FinalGravFF to gravFF * max(0,min(1, ( 4 /max(0.01, verticalSpeed+4)  )^0.6)).
-            set FinalvSpeedCorrection to vSpeedCorrection * min(1,(1-progressInsertion)/0.004).
+            set FinalvSpeedCorrection to vSpeedCorrection * max(0, min(1,(1-progressInsertion)/0.004)).
             set InsertionPitch to max(-9/(Scale^2), min(FinalGravFF + FinalvSpeedCorrection,  8)).
 
             set fpaError to ProgradeAngle*2.
@@ -10005,14 +10044,14 @@ function LaunchLabelData {
         set DownRange to landingzone:distance / 1000.
         if altitude - LaunchElev < 500 {
             if not ClosingIsRunning {
-                set message1:text to "<b>Actual/Target Apoapsis:</b>   " + round(apoapsis/1000,1) + "/" + round(targetap / 1000, 1) + "km".
+                set message1:text to "<b>Actual/Target Apoapsis:</b>   " + round(apoapsis/1000,1) + "/" + round(max(TargetAp, InsGoal) / 1000, 1) + "km".
                 set message2:text to "<b>Guidance (Az./Pitch):</b>         " + round(myAzimuth + TargetError, 1) + "°/90°".
                 set message3:text to "<b>Down Range:</b>                         " + round(DownRange, 1) + "km".
             }
         }
         else {
             if not ClosingIsRunning {
-                set message1:text to "<b>Actual/Target Apoapsis:</b>   " + round(apoapsis/1000,1) + "/" + round(targetap / 1000, 1) + "km".
+                set message1:text to "<b>Actual/Target Apoapsis:</b>   " + round(apoapsis/1000,1) + "/" + round(max(TargetAp, InsGoal) / 1000, 1) + "km".
             }
             else {
                 if defined Booster and not ClosingIsRunning {
@@ -11829,6 +11868,7 @@ function BackGroundUpdate {
                 attitudebutton:hide().
             }
             if SwOn { SwTick(). }
+            if InsGoal > 0 { InsWatch(). }
             set prevCalcTime to time:seconds.
         }
         if orbitbutton:pressed {updateOrbit().}
@@ -12701,6 +12741,138 @@ function OwnWait {
 }
 
 
+function InsWant {
+    local hr is body:radius + altitude.
+    local hg is body:radius + InsGoal.
+    return vxcl(up:vector, velocity:orbit):normalized * sqrt(body:mu * (2 / hr - 2 / (hr + hg))) - velocity:orbit.
+}
+
+function InsStop {
+    set InsGoal to 0.
+    SaveToSettings("InsertionGoal", list(0, "")).
+}
+
+function InsSpin {
+    parameter vac.
+    set InsThr to 0.
+    lock throttle to InsThr.
+    if vac { set quickengine3:pressed to true. }
+    else { set quickengine2:pressed to true. }
+    local t0 is time:seconds.
+    until cancelconfirmed {
+        local w is InsWant().
+        local left is vdot(w, facing:forevector).
+        if left < 0.8 or w:mag < 1 { break. }
+        local acc is max(0.5, ship:availablethrust / ship:mass).
+        set InsThr to max(0.01, min(1, min(10, left) / acc)).
+        if w:mag > 4 { set InsDir to w. }
+        if time:seconds > t0 + 3 and ship:thrust < 20 { break. }
+        if time:seconds > t0 + 120 { break. }
+        set message3:text to "<b>Remaining:</b>  " + round(w:mag, 1) + " m/s".
+        BackGroundUpdate().
+        wait 0.
+    }
+    local ok is ship:thrust >= 20 or InsWant():mag < 4.
+    set InsThr to 0.
+    wait 0.
+    ShutDownAllEngines().
+    return ok.
+}
+
+function InsBurn {
+    parameter tMid.
+    set InsBusy to true.
+    set cancelconfirmed to false.
+    InhibitButtons(1, 1, 0).
+    local label is "Insertion Burn".
+    if tMid = 0 { set label to "Orbit Trim". }
+    set message1:text to "<b>" + label + ":</b>  target " + round(InsGoal / 1000) + " km".
+    set message2:text to "<b>Orbit:</b>  " + round(apoapsis / 1000, 1) + " x " + round(periapsis / 1000, 1) + " km".
+    set message3:text to "".
+    set runningprogram to label.
+    set InsAt to tMid.
+    if tMid > 0 { hudtext("Insertion burn: " + round(apoapsis / 1000, 1) + " x " + round(periapsis / 1000, 1) + " km to " + round(InsGoal / 1000) + " km", 12, 2, 22, green, false). }
+    LogToFile(label + ": target " + round(InsGoal / 1000, 1) + ", orbit " + round(apoapsis / 1000, 1) + " x " + round(periapsis / 1000, 1)).
+    sas off.
+    rcs on.
+    local big is InsWant():mag > 5.
+    if big { set InsDir to InsWant(). }
+    else { set InsDir to facing:forevector. }
+    local roof is facing:topvector.
+    lock steering to lookdirup(InsDir, roof).
+    local t0 is time:seconds.
+    until cancelconfirmed or time:seconds > max(tMid, t0 + 90) {
+        if big { set InsDir to InsWant(). }
+        if time:seconds >= tMid and (not big or vang(facing:forevector, InsDir) < 3) { break. }
+        if tMid > time:seconds { set message3:text to "<b>Burn in:</b>  " + round(tMid - time:seconds) + " s". }
+        BackGroundUpdate().
+        wait 0.
+    }
+    if big and not cancelconfirmed and vang(facing:forevector, InsWant()) < 15 {
+        if not InsSpin(true) and not cancelconfirmed {
+            hudtext("VAC engines did not start: using sea level engines", 10, 2, 22, yellow, false).
+            if not InsSpin(false) and not cancelconfirmed {
+                hudtext("No engine started: finishing on RCS", 10, 2, 22, red, false).
+            }
+        }
+    }
+    set InsDir to facing:forevector.
+    set t0 to time:seconds.
+    until cancelconfirmed or time:seconds > t0 + 150 {
+        local w is InsWant().
+        local climb is vdot(w, up:vector).
+        if abs(climb) < 0.7 { set w to w - climb * up:vector. }
+        if w:mag < 0.15 { break. }
+        local push is w:normalized * min(1, max(0.15, w:mag)).
+        set ship:control:translation to v(vdot(push, facing:starvector), vdot(push, facing:topvector), vdot(push, facing:forevector)).
+        set message3:text to "<b>RCS trim:</b>  " + round(w:mag, 1) + " m/s".
+        BackGroundUpdate().
+        wait 0.
+    }
+    set ship:control:translation to v(0, 0, 0).
+    lock throttle to 0.
+    unlock steering.
+    rcs off.
+    sas on.
+    LogToFile(label + " finished: orbit " + round(apoapsis / 1000, 1) + " x " + round(periapsis / 1000, 1)).
+    if cancelconfirmed { InsStop(). }
+    set InsBusy to false.
+}
+
+function InsWatch {
+    if InsBusy or ship:status <> "ORBITING" or LaunchButtonIsRunning or LandButtonIsRunning or AttitudeIsRunning { return. }
+    if hasnode or not (KUniverse:activevessel = ship) { return. }
+    local ea is abs(apoapsis - InsGoal).
+    local ep is abs(periapsis - InsGoal).
+    if ea < 1500 and ep < 1500 {
+        hudtext("Orbit " + round(apoapsis / 1000, 1) + " x " + round(periapsis / 1000, 1) + " km: insertion complete", 10, 2, 22, green, false).
+        InsStop().
+        return.
+    }
+    local wt is min(eta:apoapsis, eta:periapsis).
+    if ea < 1500 { set wt to eta:apoapsis. }
+    else if ep < 1500 { set wt to eta:periapsis. }
+    set InsAt to time:seconds + wt.
+    if wt > 90 {
+        TimeWarp(time:seconds + wt, 75).
+        if time:seconds > InsNote {
+            set InsNote to time:seconds + max(20, 20 * kuniverse:timewarp:rate).
+            hudtext("Insertion burn in " + timeSpanCalculator(wt) + ", warp by hand", 8, 2, 18, white, false).
+        }
+        return.
+    }
+    if wt < 25 { return. }
+    set InsTry to InsTry + 1.
+    if InsTry > 4 {
+        hudtext("Insertion stopped after 4 burns", 10, 2, 22, yellow, false).
+        InsStop().
+        return.
+    }
+    if kuniverse:timewarp:warp > 0 { set kuniverse:timewarp:warp to 0. }
+    InsBurn(time:seconds + wt).
+    ClearInterfaceAndSteering().
+}
+
 function OwnFuel {
     parameter src, dst, amt is -1.
     for res in src:resources {
@@ -12820,6 +12992,7 @@ function OwnReach {
 
 function OwnEntryAndLand {
     set OwnEntryBusy to true.
+    if InsGoal > 0 { InsStop(). }
     SteeringManager:RESETTODEFAULT().
     set LandButtonIsRunning to true.
     set LandSomewhereElse to false.

@@ -1,6 +1,6 @@
 @lazyglobal off.
 
-local SEP is lexicon("lat", 28.5234, "lng", -80.6350, "end", 5757, "hStart", 78000, "vStart", -214.8, "nrmMax", 60, "lat1", 0, "lng1", 0, "rot", 0, "rotEnd", 0, "rotLow", 15000, "rotTop", 40000, "vHor", 7401, "missMax", 25000,
+local SEP is lexicon("lat", 28.5234, "lng", -80.6350, "end", 5757, "hStart", 78000, "vStart", -214.8, "nrmMax", 60, "lat1", 0, "lng1", 0, "rot", 0, "rotEnd", 0, "rotLow", 15000, "rotTop", 40000, "vHor", 7401, "missMax", 25000, "missK", 1,
     "hRcs", 40000, "hFine", 62000, "hFix", 60000, "hLog", 90000).
 local SEM is list().
 local SECD is list().
@@ -12,8 +12,9 @@ local SETAB is list().
 if body:radius > 5000000 {
     set SEP["hStart"] to 100000.
     set SEP["vStart"] to -202.04.
-    set SEP["nrmMax"] to 100.
-    set SEP["missMax"] to 85000.
+    set SEP["nrmMax"] to 40.
+    set SEP["missMax"] to 170000.
+    set SEP["missK"] to 2.8.
     set SEP["lat0"] to 25.1899.
     set SEP["lng0"] to -113.7672.
     set SEP["hRcs"] to 49000.
@@ -287,6 +288,16 @@ function seWay {
 
 function seSolve {
     if body:radius < 5000000 { return seLook(1). }
+    local a is sePass(40).
+    if a[3] < SEP["missMax"] and a[0] < time:seconds + 90000 { return a. }
+    local b is sePass(100).
+    if b[3] < SEP["missMax"] and (a[3] > SEP["missMax"] or b[0] < a[0] - 20000) { return b. }
+    return sePass(40).
+}
+
+function sePass {
+    parameter side.
+    set SEP["nrmMax"] to side.
     local a is seLook(-1).
     local keep is list(SEP["lat0"], SEP["lng0"], SEP["rot"], SEP["sl"]).
     local b is seLook(1).
@@ -327,7 +338,8 @@ function seLook {
             if i = 0 and (not seWay(a) or abs(seOff(a)) > 4) { break. }
         }
         if a[0] > 0 and seWay(a) {
-            local miss is abs(seOff(a)) * constant:degtorad * body:radius.
+            local off is seOff(a) * constant:degtorad * body:radius.
+            local miss is max(off, -off * SEP["missK"]).
             if miss < best[3] { set best to list(t0, pro, nrm, miss). }
             if miss < SEP["missMax"] { break. }
         }

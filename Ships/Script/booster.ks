@@ -84,11 +84,9 @@ set ShipType to "".
 set BoosterType to "".
 set Block3Cluster to false.
 set HSRType to "".
-set Depot to false.
 set starship to "xxx".
 set ShipFound to false.
 set LandSomewhereElse to false.
-set idealVS to 0.
 set LatCtrl to 0.
 set LngCtrl to 0.
 set LngError to 0.
@@ -96,19 +94,13 @@ set LatError to 0.
 set ErrorVector to vCrs(north:vector,up:vector)*24000.
 set BoosterFueled to false.
 set RandomFlip to false.
-set GoForCatch to false.
 set NrCounterEngine to list().
 set missingCount to 0.
 set inactiveCount to 0.
 set GridfinLength to 0.
 set RadarRatio to 5.
 set ApproachAngle to 0.
-set DumpVentNotCore to false.
-set ClusterSet to false.
-set CH4set to false.
-set ResetNeeded to false.
 set FNBBooster to false.
-set DecelFactor to 1.
 set PadB to false.
 
 set GFset to false.
@@ -199,7 +191,6 @@ for part in ship:parts {
         set Bl3LndProf to false.
         set bLOXTank to part.
         set BoosterCore to part.
-        set DumpVentNotCore to true.
         when defined bCMNDome then {
             set DumpVents to list(False).
             set ModulesFound to false.
@@ -227,7 +218,6 @@ for part in ship:parts {
     if part:name:contains("FNB.BL1.BOOSTERCH4") {
         set bCH4Tank to part.
         set FWD to part.
-        set CH4set to true.
     }
     if part:name:contains("FNB.BL1.BOOSTERCMN") {
         set bCMNDome to part.
@@ -247,7 +237,6 @@ for part in ship:parts {
     }
     if part:name:contains("FNB.BL1.BOOSTERCLUSTER") and not ECset {
         set BoosterEngines to ship:partsnamed("FNB.BL1.BOOSTERCLUSTER").
-        set ClusterSet to true.
         set ECset to true.
         set Block3Cluster to true.
     }
@@ -535,22 +524,18 @@ set TotalstopTime to 0.
 set TotalstopDist to 0.
 set stopDist3 to 0.
 set landingRatio to 0.
-set GS to 0.
 set BoostBackComplete to false.
 set lastVesselChange to time:seconds.
 set LandingBurnStarted to false.
 set BoosterHeight to 0.
-set stopTime9 to 0.
 set TimeStabilized to 0.
 set LFBooster to 0.
 set LFBoosterCap to 0.
 set LiftingPointToGridFinDist to 0.
 set MiddleEnginesShutdown to false.
-set StarshipExists to false.
 set TowerExists to false.
 set TargetOLM to false.
 set BoosterDocked to false.
-set QuickSaveLoaded to false.
 set ShipNotFound to false.
 set RollAngle to 0.
 set missionTimer to 0.
@@ -568,12 +553,8 @@ set RSS to false.
 set KSRSS to false.
 set STOCK to false.
 set Rescale to false.
-set Planet1G to CONSTANT():G * (ship:body:mass / (ship:body:radius * ship:body:radius)).
-set Block1 to false.
 set Block1HSR to false.
-set VentCutOff to false.
 set command to "".
-set parameter1 to "".
 set GF to false.
 set GFnoGO to false.
 set GE to false.
@@ -600,10 +581,6 @@ set ActiveRB to 0.
 set MecoTime to 0.
 set PeakEngines to 0.
 set FullThrustAngle to 15.
-set RotLatched to false.
-set RotLatchValue to 0.
-set RotPrevAngle to 0.
-set RotPrevTime to 0.
 set RotRate to 0.
 set RaptorMeasured to 0.
 set RaptorThrustLive to 0.
@@ -638,21 +615,14 @@ set oldArms to false.
 list targets in shiplist.
 set BoosterLanded to false.
 set Tminus to false.
-set Rotating to false.
 set WobblyBooster to false.
 set TowerRotationVector to -vCrs(north:vector,up:vector).
 set RollVector to vCrs(north:vector,up:vector).
 set PositionError to RollVector.
-set varR to 0.
-set varPredct to 0.
 set angle to 75.
-set speed to 10.
-set HighIncl to false.
 set landDistance to 500.
-set angleToTarget to 0.
 set LandingVector to up:vector.
 set TheTowerHeadingVector to vCrs(up:vector, north:vector).
-set SteeringUpdateTime to 0.
 set FlipTime to 0.
 set CounterEngine to false.
 set LandingBurnEC to false.
@@ -665,10 +635,7 @@ set LZchange to false.
 set BoosterStaticFireRunning to false.
 set TMinusCountdown to 17.
 set rebooted to false.
-set HighLandingBurn to false.
 set downToThree to false.
-set HighAngleVec to facing:forevector.
-set haVstrength to 0.
 set MidShutdownSpeed to 69.
 set TargetMidShutdown to 300.
 
@@ -685,7 +652,6 @@ else {
     set ifIgn to 0.1.
 }
 
-set ArmCloseRatio to 0.2.
 set ArmCloseMaxOffset to 4.
 set ArmGripAngle to 5.
 set ArmGripSpeed to 10.
@@ -695,8 +661,6 @@ set CatchOffsetAlong to 6.0.
 set CatchRailMid to 9.5.
 set CatchPinArm to 14.
 set CatchBaseArm to 27.
-set CatchLagApproach to 9.0.
-set CatchLagFadeAlt to 100.
 set CatchLagVec to v(0,0,0).
 set LandSlowAlt to 50.
 set LandSlowSpeed to 20.
@@ -804,7 +768,6 @@ set CatchHoldTWR to 0.8.
 set CatchHoldTime to 4.
 set CatchHoldEnd to 0.
 set CatchOffsetSide to 0.
-set ArmRotAlt to 600.
 
 
 function LandingNumbersReal {
@@ -1261,8 +1224,6 @@ set NoGo:onclick to {
 if bodyexists("Earth") {
     if body("Earth"):radius > 1600000 {
         set RSS to true.
-        set Planet to "Earth".
-        set LaunchSites to lexicon("KSC", "28.549072,-80.655925").
         set offshoreSite to latlng(28.549,-80.5).
         set BoosterHeight to 70.6.
         set LiftingPointToGridFinDist to 4.5.
@@ -1277,7 +1238,6 @@ if bodyexists("Earth") {
         set BoosterGlideDistance to 2800.
         if BoosterSingleEngines set BoosterGlideDistance to BoosterGlideDistance * 1.07.
         set BoosterGlideFactor to 1.05.
-        set VelCancelFactor to 1.
         set LngCtrlPID:setpoint to 20.
         set LatCtrlPID to PIDLOOP(0.25, 0.2, 0.15, -5, 5).
         set RollVector to heading(270,0):vector.
@@ -1292,12 +1252,9 @@ if bodyexists("Earth") {
         set CorrFactor to 0.7.
         set PIDFactor to 24.
         set CatchVS to -0.5.
-        set FinalDeceleration to 9.
     }
     else {
         set KSRSS to true.
-        set Planet to "Earth".
-        set LaunchSites to lexicon("KSC", "28.50895,-81.20396").
         set offshoreSite to latlng(28.50895,-80.4).
         set BoosterHeight to 42.2.
         set LiftingPointToGridFinDist to 0.3.
@@ -1311,7 +1268,6 @@ if bodyexists("Earth") {
         set BoosterGlideDistance to 1450.
         if BoosterSingleEngines set BoosterGlideDistance to BoosterGlideDistance * 1.24.
         set BoosterGlideFactor to 1.25.
-        set VelCancelFactor to 0.4.
         set LngCtrlPID:setpoint to 32.
         set LatCtrlPID to PIDLOOP(0.25, 0.2, 0.1, -5, 5).
         set RollVector to heading(242,0):vector.
@@ -1326,18 +1282,14 @@ if bodyexists("Earth") {
         set CorrFactor to 0.8.
         set PIDFactor to 8.
         set CatchVS to -0.25.
-        set FinalDeceleration to 4.
     }
 }
 else {
     if body("Kerbin"):radius > 1000000 {
         set KSRSS to true.
-        set Planet to "Kerbin".
-        set LaunchSites to lexicon("KSC", "28.50895,-81.20396").
         set offshoreSite to latlng(28.50895,-80.4).
         if body("Kerbin"):radius < 1500001 {
             set RESCALE to true.
-            set LaunchSites to lexicon("KSC", "-0.0970,-74.5833").
             set offshoreSite to latlng(-0.09,-74.3).
         }
         set BoosterHeight to 42.2.
@@ -1352,7 +1304,6 @@ else {
         set BoosterGlideDistance to 1400.
         if BoosterSingleEngines set BoosterGlideDistance to BoosterGlideDistance * 1.24.
         set BoosterGlideFactor to 1.25.
-        set VelCancelFactor to 0.4.
         set LngCtrlPID:setpoint to 32.
         set LatCtrlPID to PIDLOOP(0.25, 0.2, 0.15, -5, 5).
         set RollVector to heading(242,0):vector.
@@ -1367,12 +1318,9 @@ else {
         set CorrFactor to 0.8.
         set PIDFactor to 8.
         set CatchVS to -0.4.
-        set FinalDeceleration to 4.
     }
     else {
         set STOCK to true.
-        set Planet to "Kerbin".
-        set LaunchSites to lexicon("KSC", "-0.0972,-74.5577", "Dessert", "-6.5604,-143.95", "Woomerang", "45.2896,136.11", "Baikerbanur", "20.6635,-146.4210").
         set offshoreSite to latlng(-0.097,-73).
         set BoosterHeight to 42.2.
         set LiftingPointToGridFinDist to 0.3.
@@ -1386,7 +1334,6 @@ else {
         set BoosterGlideDistance to 1040.
         if BoosterSingleEngines set BoosterGlideDistance to BoosterGlideDistance * 1.25.
         set BoosterGlideFactor to 1.15.
-        set VelCancelFactor to 0.3.
         set LngCtrlPID:setpoint to 50.
         set LatCtrlPID to PIDLOOP(0.25, 0.15, 0.15, -5, 5).
         set RollVector to heading(270,0):vector.
@@ -1401,7 +1348,6 @@ else {
         set CorrFactor to 0.95.
         set PIDFactor to 8.
         set CatchVS to -0.5.
-        set FinalDeceleration to 6.5.
     }
 }
 
@@ -1411,8 +1357,6 @@ for res in bCH4Tank:resources {
     }
 }
 
-set v2 to up:vector.
-set t2 to 0.
 set DragDecel to 0.
 
 if BoosterSingleEngines set LFBoosterFuelCutOff to LFBoosterFuelCutOff * 1.25.
@@ -1486,7 +1430,6 @@ else if addons:tr:hasimpact set landingzone to
             addons:tr:impactpos:lng + min(ship:altitude/(33000*Scale),1) * vxcl(north:vector,GSVec):mag/GSVec:mag * BoosterGlideDistance * 360 / (2* constant:pi * ship:body:radius)).
 else set landingzone to ship:geoposition.
 
-set TgtLandingzone to landingzone.
 
 
 SetGridFinAuthority(36).
@@ -1653,7 +1596,6 @@ until False {
         else print "New Arms".
     }
     else if RECEIVED:CONTENT = "Depot" {
-        set Depot to true.
     }
     else if RECEIVED:CONTENT = "ShipDetected" {
         set ConnectedMessage to true.
@@ -1764,7 +1706,6 @@ function BoostbackPrepare {
     set steeringManager:pitchpid:kd to 0.5.
     set steeringManager:yawpid:kd to 0.5.
 
-    set HighLandingBurn to false.
 
     if RandomFlip set targetAp to ship:apoapsis - 200*Scale.
     else set targetAp to ship:apoapsis + 800*(Scale^1.5).
@@ -1857,7 +1798,6 @@ function FlipPrepare {
     set ship:name to "Booster".
     clearscreen.
     print "Starting Boostback".
-    set CurrentTime to time:seconds.
     set kuniverse:timewarp:warp to 0.
     SetRcsLimit(100).
     if not BoosterSingleEngines MidGimbMod:SetField("gimbal limit", 90).
@@ -2214,7 +2154,6 @@ function BoostbackBurn {
             if BoosterSingleEnginesRC[failedEngNr-1]:hassuffix("activate") BoosterSingleEnginesRC[failedEngNr-1]:shutdown.
         } else set FailTimer to time:seconds.
         SteeringCorrections().
-        set SteeringVectorBoostback to lookdirup(vxcl(up:vector, -ErrorVector), -up:vector * angleAxis(0,facing:forevector)).
         if kuniverse:timewarp:warp > 1 and LngError < -14000*Scale {set kuniverse:timewarp:warp to 1.}
         else if kuniverse:timewarp:warp > 0 and LngError > -14000*Scale {set kuniverse:timewarp:warp to 0.}
         PollUpdate().
@@ -2270,7 +2209,6 @@ function BoostbackBurn {
             set changed to false.
         }
         SteeringCorrections().
-        set SteeringVectorBoostback to lookdirup(vxcl(up:vector, -ErrorVector), -up:vector * angleAxis(0,facing:forevector)).
         if kuniverse:timewarp:warp > 0 {set kuniverse:timewarp:warp to 0.}
         PollUpdate().
         SetBoosterActive().
@@ -2409,7 +2347,6 @@ function CatchDecision {
 function HotstageRingDrop {
     if not BoosterSingleEngines CtrGimbMod:doaction("lock gimbal", true).
 
-    set Planet1G to CONSTANT():G * (ship:body:mass / (ship:body:radius * ship:body:radius)).
 
     set SteeringManager:pitchtorquefactor to 1.
     set SteeringManager:yawtorquefactor to 0.1.
@@ -2426,7 +2363,6 @@ function HotstageRingDrop {
         set LFBoosterFuelCutOff to LFBoosterFuelCutOff*1.07.
     }
 
-    set FuelDump to false.
     if HSRJet and defined HSR and not BoosterType:contains("Block3") {
         when time:seconds - turnTime > 2 then {
             FWD:getmodule("ModuleDecouple"):DOACTION("Decouple", true).
@@ -2438,7 +2374,6 @@ function HotstageRingDrop {
                 HUDTEXT("Switching focus back to Booster - " + Block1HSR, 16, 2, 20, yellow, false).
             } 
             HUDTEXT("HSR-Jettison confirmed.. Rotating Booster for re-entry and landing..", 20, 2, 20, green, false).
-            set Rotating to true.
             if not Block1HSR and RenameHSR {
                 if vessel("Booster"):partsnamed(HSRpartname):length > 0 set vessel("Booster"):name to "Booster HSR".
             }
@@ -2453,17 +2388,13 @@ function HotstageRingDrop {
     }
 
     if not HSRJet set turnTime to turnTime - 10.
-    set CurrentVec to ship:facing:forevector.
-    set LeftVector to ship:facing:starvector.
 
     when time:seconds - turnTime > 1.8 then {
         if ship:partsnamed("FNB.BL1.BOOSTERLOX"):length = 0 and ship:partsnamed("FNB.BL3.BOOSTERLOX"):length = 0 if BoosterCore:thrust > 0 {
             BoosterCore:shutdown.
-            set FuelDump to true.
         }
         else if FWD:thrust > 0 {
             for vent in DumpVents if not vent:istype("Boolean") vent:doaction("shutdown engine", true).
-            set FuelDump to true.
         }
         wait 0.01.
     }
@@ -2623,7 +2554,6 @@ function ReturnPrepare {
             if tgt:name:contains(starship) {
                 if not (devMode) {
                 }
-                set StarshipExists to true.
             }
         }
     }
@@ -2658,7 +2588,6 @@ function ReturnPrepare {
         set Vessel(TargetOLM):loaddistance:landed:unpack to 60000*Scale.
         set Vessel(TargetOLM):loaddistance:prelaunch:unpack to 60000*Scale.
         when Vessel(TargetOLM):loaded then {
-            set TgtLandingzone to landingzone.
             if Vessel(TargetOLM):partsnamed("OLM.B2"):length > 0 set PadB to true.
             if PadB set TheTowerHeadingVector to TowerHeadingFrom(Vessel(TargetOLM)).
             else set TheTowerHeadingVector to vxcl(Vessel(TargetOLM):up:vector, TowerMZpart(Vessel(TargetOLM)):position - TowerBasePart(Vessel(TargetOLM)):position).
@@ -2944,7 +2873,6 @@ function GlideGuidance {
 
 function LandingBurnStart {
     set config:ipu to 2000.
-    set fastSticks to false.
     if BoosterSingleEngines {
         for gimbalEng in BoosterSingleEnginesRC {
             if gimbalEng:hassuffix("activate") gimbalEng:getmodule("ModuleGimbal"):SetField("gimbal limit", 32).
@@ -2955,7 +2883,6 @@ function LandingBurnStart {
         set LandSomewhereElse to true.
     } 
 
-    set tgtErrorPID to pidLoop(0.042*(Scale^0.7), 0.0005*(Scale^0.5), 0.075/(Scale), -7, 7).
 
     if not BoosterSingleEngines {
         until BoosterEngines[0]:getmodule("ModuleSEPEngineSwitch"):getfield("Mode") = "Center Three" or BoosterEngines[0]:getmodule("ModuleSEPEngineSwitch"):getfield("Mode") = "Raptor_3_Core" or BoosterEngines[0]:getmodule("ModuleSEPEngineSwitch"):getfield("Mode") = "Core" {
@@ -3010,7 +2937,6 @@ function LandingBurnStart {
                 }
                 when time:seconds - LandingBurnTime > 0.8 then
                     set LandingBurnEC to true.
-                set GoForCatch to true.
             }
         }
     }
@@ -3019,7 +2945,6 @@ function LandingBurnStart {
             BoosterEngines[0]:getmodule("ModuleSEPEngineSwitch"):DOACTION("previous engine mode", true).
             wait 0.
             if Block3Cluster BoosterEngines[0]:getmodule("ModuleSEPEngineSwitch"):DOACTION("previous engine mode", true).
-            set GoForCatch to true.
         }
         set LandingBurnStarted to true.
     }
@@ -3045,7 +2970,6 @@ function AbortTriggers {
     if GfC when not Gfc then set cAbort to true.
 
     if not offshoreDivert when cAbort then {
-        set GoForCatch to false.
         if not BoosterLanded and (RadarAlt > 5 or PositionError:mag > 10) {
             HUDTEXT("Abort! Landing somewhere else..", 10, 2, 20, red, false).
             set abortTime to time:seconds.
@@ -3176,7 +3100,6 @@ function ArmsTriggers {
                             }
                         }
                     }
-                    set SentTime to time:seconds.
                     when RadarAlt < ArmAimAlt*Scale and abs(CatchSideMiss()) < ArmAimMaxOffset*Scale then {
                         set BoosterRot to GetBoosterRotation(0).
                         set ArmAngle to ArmEntryAngle.
@@ -3521,8 +3444,6 @@ function AfterCatch {
             else {
                 HUDTEXT("Booster Landing Confirmed! Stand by for Mechazilla operation..", 30, 2, 20, green, false).
             }
-            set TowerReset to false.
-            set RollAngleExceeded to false.
             if not (RSS) {
             }
             print "Tower Operation in Progress..".
@@ -3588,7 +3509,6 @@ function LandingGuidance {
     set OffsetPosVec to vxcl(upv, landingzone:position - BoosterCore:position).
     set RadarRatio to max(RadarAlt/BoosterHeight, 0.001).
     set landDistance to sqrt(RadarAlt^2 + PositionError:mag^2).
-    set CatchPins to BoosterCore:position + BoosterHeight*0.4 * facing:forevector.
     set CatchPos to landingzone:position + MZHeight*upv
         - CatchOffsetAlong*(Scale^0.6)*hdg
         + CatchOffsetSide*(Scale^0.6)*vCrs(upv, hdg):normalized.
@@ -3844,7 +3764,6 @@ FUNCTION SteeringCorrections {
 
 
         if altitude < 35000 * Scale and BoostBackComplete {
-            set GS to groundspeed.
 
             if InitialError = -9999 and addons:tr:hasimpact {
                 set InitialError to LngError.
@@ -4244,7 +4163,6 @@ function AfterLandingTowerOperations {
     set stable to false.
     set PreDockPos to false.
     set procceed to false.
-    set BoosterDockingActive to false.
     set stableTime to time:seconds*10.
     set lastMessage to time:seconds-12.
     set ALTOTime to time:seconds.
@@ -4379,7 +4297,6 @@ function AfterLandingTowerOperations {
 
 
 function BoosterDocking {
-    set BoosterDockingActive to true.
     wait 1.
     set ship:control:pitch to 0.1.
     wait 0.3.
@@ -4474,7 +4391,6 @@ function BoosterDocking {
                 when time:seconds > DockedTime + 20 then {
                     sendMessage(Vessel(TargetOLM), "MechazillaArms,8.4,5,90,true").
                     when time:seconds > DockedTime + 30 then {
-                        set TowerReset to true.
                         HUDTEXT("Booster recovery complete, tower has been reset!", 10, 2, 20, green, false).
                         reboot.
                     }
@@ -5803,51 +5719,4 @@ function WriteTelemetry {
     if oFile:istype("Boolean") set oFile to create("0:/telemetry.json").
     oFile:clear().
     oFile:write(oTxt).
-}
-
-function ClosingAngle {
-    set EarlyAngle to (40/(1+constant:e^(-2.5*((RadarRatio) - 3)))) + 10.
-    set LateAngle to (1.5/(1+constant:e^(-10*((RadarRatio) - 0.5)))).
-
-    set angle to LateAngle*EarlyAngle.
-    if RadarRatio > 0.1 set angle to max(angle, 14).
-    if BoosterLanded set angle to 0.
-    return round(angle,2).
-}
-
-function ClosingSpeed {
-    if angle > 20 set speed to 8.
-    else if angle > 10 set speed to 14.
-    else set speed to 24.
-    if HighIncl set speed to speed*2.4.
-    else if BoosterRot > 15 or BoosterRot < 2 set speed to speed * 2.
-    else if BoosterRot > 12 or BoosterRot < 5 set speed to speed * 1.5.
-    if fastSticks set speed to speed * 2.4.
-
-    return min(max(round(speed,1),8),12).
-}
-
-
-function TowerHasArms {
-    parameter TowerVsl.
-    return TowerVsl:PARTSNAMEDPATTERN("Chopstick|OLIT[ ._]MZ"):length > 0.
-}
-
-
-function SetStarshipActive {
-    if KUniverse:activevessel = vessel(ship:name) and time:seconds > lastVesselChange + 2 and StarshipExists {
-        if RSS {
-            SetLoadDistances(1650000).
-        }
-        else if KSRSS {
-            SetLoadDistances(1000000).
-        }
-        else {
-            SetLoadDistances(350000).
-        }
-        HUDTEXT("Setting focus to Ship..", 3, 2, 20, yellow, false).
-        KUniverse:forceactive(vessel(starship)).
-        set lastVesselChange to time:seconds.
-    }
-    else {}
 }

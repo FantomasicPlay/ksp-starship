@@ -717,7 +717,7 @@ function SwPress {
     set SW["next"] to 0.
 }
 
-function SwLocked { return LaunchButtonIsRunning or LandButtonIsRunning. }
+function SwLocked { return LaunchButtonIsRunning or LandButtonIsRunning or InsBusy. }
 
 function SwPage {
     parameter n.
@@ -952,6 +952,12 @@ function SwPhases {
 function SwPhase {
     local st is ship:status.
     if AbortLaunchInProgress { return list(0, 2, "Abort", "", "", true). }
+    if InsBusy {
+        if InsAt = 0 { return list(0, 5, "Orbit trim", "Orbit", "", false). }
+        local left is "".
+        if InsAt > time:seconds { set left to "T-" + SwClock(InsAt - time:seconds). }
+        return list(0, 5, "Insertion burn", "Orbit", left, false).
+    }
     if LaunchButtonIsRunning and (st = "PRELAUNCH" or st = "LANDED") { return list(0, 0, "Preparing launch", "Liftoff", "", false). }
     if LaunchButtonIsRunning {
         local met is "".
@@ -980,6 +986,7 @@ function SwPhase {
         if Boosterconnected { return list(0, 0, "Ready to launch", "Liftoff", "", false). }
         return list(1, 9, "Landed", "", "", false).
     }
+    if InsGoal > 0 and InsAt > time:seconds { return list(0, 5, "Orbit", "Insertion burn", "T-" + SwClock(InsAt - time:seconds), false). }
     return list(0, 5, "Orbit", "Deorbit", "", false).
 }
 
