@@ -1,23 +1,10 @@
 @lazyglobal off.
 
-local SLP is lexicon(
-    "hTurn", 5450, "hz2", 1500, "za", 1300, "tn", 12, "vf", 3, "zw", 300, "cap", 1.2, "sm", 1, "ye", 1, "ym", 1, "tm", 5, "yh", 2, "pr", 0.6, "he", 850, "hIgn", 710, "d0", 195, "calc", 0, "xs", -8, "kt", 0.96, "ku", 1.05, "la", 0.15, "gt", 72, "dt", 0.5, "px", 1, "tx", 6, "lx", 0.3, "ds", 0, "zc", 50, "zg", 90, "tg", 5, "lv", 0.06, "lp", 0.3, "th", 46, "tu", -10, "pv", 1, "ex", 9, "aw", 1.5, "am", 58, "vz", 12, "td", 12, "zh", 20, "dl", 10, "km", 4, "zs", 2800, "sg", 10, "cl", 0.1, "xc", -9, "zx", 2300, "zl", 1300, "hz", 250,
-    "back", 9, "tfl", 5.8, "kf", 0.3, "mix", 0.75, "tf", 0.6, "ton", 5, "to2", 7.5, "hv", 0.8, "t0", 0.5, "pp", 2.4, "wc", 2.4, "tb", 3, "ta", 0.3, "k3", 0.276, "k2", 0.193, "lag", 3.05, "ii", 0.3, "kg", 0.6, "lg", 0.4, "ag", 2.2, "ts", 7, "yl", 25, "yh2", 25, "yw", 0.4, "vm", 8, "t1", 0.2, "t2", 0.4,
-    "lim", 0.45, "ls", 0.3, "sk", 0.5, "c2", 1.7, "zb", 38, "b1", 1.6, "b2", 2.8, "b3", 11.7, "v2", 26, "vb", 14, "v3", 14.5, "sl", 0.4, "tfr", 7, "tc", 0.5,
-    "zarm", 130, "va", 7, "co", 2.5, "z1", -1, "thrust", 613, "railAlong", 10.457, "railSide", 0.1, "railDown", 5.876, "railUp", 0.642, "sb", 0, "armRot", 8.2, "one", 0, "sw", 0.9, "vk", 1, "rcs", 0, "cu", 7.5, "xo", 0, "tr", 0, "te", 2, "tc2", 0, "ln", 0, "tn2", 6, "vn", 4).
-
-local SLCD is list(5, 6.8, 12.3, 21.2, 33.3, 48.2, 65.5, 84.6, 100, 105.7, 111.3, 117, 123.1, 129.1, 135.2, 139.1, 134.9, 132.7, 131).
-local SLCL is list(0, 40, 78.5, 113.9, 145, 170.5, 189.4, 201.1, 205, 204.7, 204.3, 204, 166.6, 129.3, 91.9, 54.4, 16.6, 5, 0).
-local slK is 1.
-if body:radius > 5000000 {
-    set slK to 1.6.
-    set SLCD to list(12.7, 17.3, 31.3, 53.9, 84.6, 122.1, 164.6, 207.9, 240.2, 251.2, 263.8, 276.7, 290.7, 304.4, 318.5, 327.3, 317.1, 311.6, 307.4).
-    set SLCL to list(0, 102.4, 201, 291.6, 371.2, 436.5, 484.9, 514.8, 524.8, 524, 523, 522.2, 426.5, 331, 235.3, 139.3, 42.5, 12.8, 0).
-    local rl is lexicon("thrust", 2451.66, "one", 1, "vk", 0.93, "k3", 0.322, "k2", 0.225, "tf", 0.4, "railAlong", 16.731, "railSide", 0.16, "railDown", 9.402, "railUp", 1.027,
-        "zarm", 208, "zc", 80, "zh", 32, "zg", 120, "xc", -14.4, "d0", 210, "calc", 1, "back", 18, "to2", 9, "lx", 0.35, "ln", .15, "tn2", 6, "vn", 4, "cu", 2.5, "xo", 3, "tr", 1, "te", 7, "tc2", 0.4).
-    for key in rl:keys { set SLP[key] to rl[key]. }
-}
-local SLTILT is list(0, -0.8, -1.8, -2.8, -4.6, -5.8, -6, -6, -5.2, -4.2, -3.2, -1.4, 1.4, 4.4, 7.4, 10.4, 12.6, 14.6, 15.8, 16.8, 17.8, 18).
+local SLP is ShipNumbers().
+local SLCD is SLP["drag"].
+local SLCL is SLP["lift"].
+local SLTILT is SLP["tilt"].
+local slK is SLP["size"].
 local SLARC is list(list(), list(), list(), list(), list(), list()).
 local SLPROF is list(list(), list(), list(), list()).
 local slIdx is 87.
@@ -209,18 +196,27 @@ function slFlaps {
 
 function shipLand {
     parameter tower, engList, flapList, logPath is "".
+    local water is not tower:istype("Vessel").
     local armMods is list().
     local jetFix is 0.
     local chop is 0.
     local olit is 0.
     local mount is 0.
     local live is false.
-    local spot is tower:geoposition.
-    local spotAlt is tower:altitude.
+    local spot is 0.
+    local spotAlt is 0.
     local chopAt is v(0, 0, 0).
     local hull is core:part.
-    set slTower to tower.
     local drop is SLP["railDown"].
+    if water {
+        set spot to tower[0].
+        set slTower to 0.
+    }
+    else {
+        set spot to tower:geoposition.
+        set spotAlt to tower:altitude.
+        set slTower to tower.
+    }
     function tryTower {
         parameter tg.
         if not tg:loaded { return false. }
@@ -237,6 +233,7 @@ function shipLand {
         return true.
     }
     function findTower {
+        if water { return. }
         if tryTower(tower) { return. }
         if altitude > 4000 { return. }
         local tl is list().
@@ -293,6 +290,14 @@ function shipLand {
         set right to pair[0].
     }
     for e in engList { e:shutdown. }
+    local seaWay is 0.
+    local slide is 0.
+    local slideSide is 0.
+    if water {
+        set spotAlt to tower[1] + vdot(facing:forevector, hull:position - top:position) + 1.5 * slK.
+        set seaWay to spot:heading + SLP["seaTurn"].
+    }
+    local broken is list().
 
     local upv is v(0, 0, 0).
     local ax is v(0, 0, 0).
@@ -318,13 +323,17 @@ function shipLand {
             set upv to (root - body:position):normalized.
             local nr is vxcl(upv, north:vector):normalized.
             local ea is vcrs(upv, nr).
-            set chopAt to root + (ea * 0.861 + nr * 13.178 + upv * 76.955) * slK.
-            set ax to -(ea * 0.503 + nr * 21.006):normalized.
+            if water { set ax to nr * cos(seaWay) + ea * sin(seaWay). }
+            else {
+                set chopAt to root + (ea * 0.861 + nr * 13.178 + upv * 76.955) * slK.
+                set ax to -(ea * 0.503 + nr * 21.006):normalized.
+            }
         }
         set sy to vcrs(upv, ax).
+        if water { set chopAt to spot:altitudeposition(spotAlt) - ax * SLP["railAlong"] - sy * SLP["railSide"] + upv * drop. }
         local p is hull:position - (chopAt + ax * SLP["railAlong"] + sy * SLP["railSide"] - upv * drop).
-        set px to vdot(p, ax).
-        set ps to vdot(p, sy).
+        set px to vdot(p, ax) - slide.
+        set ps to vdot(p, sy) - slideSide.
         set z to vdot(p, upv).
         local vv is ship:velocity:surface.
         set vx to vdot(vv, ax).
@@ -419,6 +428,14 @@ function shipLand {
             set config:ipu to 2000.
         }
         readState().
+        if water and ign < 0 and px > -SLP["d0"] {
+            set slide to slide + px + SLP["d0"].
+            set px to -SLP["d0"].
+        }
+        if water and ign < 0 and z < 4300 and ps * vs > 0 {
+            set slideSide to slideSide + ps.
+            set ps to 0.
+        }
         local now is time:seconds.
         local dt is slLimit(now - tPrev, 0.01, 1.5).
         set tPrev to now.
@@ -443,7 +460,7 @@ function shipLand {
                 local far is z > SLP["hz2"].
                 local tt is max(6, (z - SLP["he"]) / (94 * SLP["vk"])).
                 local dsNow is SLP["ds"].
-                if not live { set dsNow to dsNow - SLP["dl"]. }
+                if not live and not water { set dsNow to dsNow - SLP["dl"]. }
                 if SLP["calc"] = 1 and z < 5000 and now > tCalc + 2 {
                     set tCalc to now.
                     local thin is constant:e ^ ((SLP["hIgn"] - z) / 8500).
@@ -555,7 +572,7 @@ function shipLand {
         }
         else {
             local te is now - ign.
-            if away = 0 and dead > 0 and (n = 1 or dead = 2) and z < 125 * slK and px < -27 * slK and nh > 0.9 {
+            if not water and away = 0 and dead > 0 and (n = 1 or dead = 2) and z < 125 * slK and px < -27 * slK and nh > 0.9 {
                 local lift is SLP["thrust"] * kThr / ship:mass - 9.8.
                 local stopZ is z - vh ^ 2 / (2 * max(1, lift)).
                 if vh < 0 and (stopZ < 45 * slK or vh < -14 and stopZ < 60 * slK) {
@@ -582,70 +599,66 @@ function shipLand {
             local g is body:mu / (body:radius + altitude) ^ 2.
             local need is max(1, av + g - air[2]).
             local one is SLP["thrust"] / ship:mass.
+            local heavy is 2 * SLP["least"] * one > g.
             if n = 0 { left:activate. set n to 1. }
             else if n = 1 and te > SLP["t1"] and te < 2 { right:activate. set n to 2. }
             else if n = 2 and te > SLP["t2"] and te < 2 { top:activate. set n to 3. }
-            else if SLP["one"] = 1 {
-                if n = 3 and te > SLP["ton"] and nh > 0.9 and need / nh < SLP["sw"] * one {
-                    left:shutdown.
-                    right:shutdown.
-                    set n to 1.
-                }
-            }
-            else if n = 3 and dead = 0 and down < SLP["v3"] and need / nh < 1.8 * one {
+            else if te > SLP["offTop"] and nh > 0.9 and n = 3 and dead = 0 and need / nh < SLP["spare"] * 2 * one {
                 top:shutdown.
                 set n to 2.
+                set tSwap to now.
             }
-            else if n = 2 and z1 < SLP["z1"] and te > 3 and need / nh < 0.97 * one {
+            else if te > SLP["offTop"] and nh > 0.9 and n = 3 and dead = 1 and heavy and need / nh < 2 * SLP["least"] * one {
+                top:shutdown.
+                set n to 1.
+                set tSwap to now.
+            }
+            else if te > SLP["offTop"] and nh > 0.9 and n = 2 and (heavy and need / nh < 2 * SLP["least"] * one or z1 < SLP["offRight"] and (water or armStep = 2) and need / nh < 0.97 * one) {
                 right:shutdown.
                 set n to 1.
+                set tSwap to now.
             }
             if te > 0.9 and now > tSwap + 0.9 and tOff < 0 and slThr > 0.3 {
                 local floorT is 0.1 * slThr * SLP["thrust"].
                 if n = 3 and dead < 2 {
-                    if left:thrust < floorT and right:thrust >= floorT {
-                        local e is left.
-                        set left to right.
-                        set right to e.
+                    local good is list().
+                    set broken to list().
+                    for e in list(left, right, top) {
+                        if e:thrust < floorT { broken:add(e). }
+                        else { good:add(e). }
                     }
-                    if top:thrust < floorT {
-                        local e is top.
-                        if left:thrust >= floorT {
-                            set top to left.
-                            set left to e.
-                        }
-                        else {
-                            set top to right.
-                            set right to e.
-                        }
-                    }
-                    local bad is 0.
-                    if left:thrust < floorT { set bad to bad + 1. }
-                    if right:thrust < floorT { set bad to bad + 1. }
-                    if bad > dead {
-                        set dead to bad.
-                        if left:thrust < floorT and right:thrust >= floorT {
-                            local e is left.
-                            set left to right.
-                            set right to e.
-                        }
+                    if broken:length > dead and good:length > 0 {
+                        set dead to broken:length.
+                        set left to good[0].
+                        set right to broken[0].
+                        if dead = 2 { set top to broken[1]. }
+                        else { set top to good[1]. }
                         set tSwap to now.
                         hudtext("Engine out: landing on " + (3 - dead), 15, 2, 22, red, false).
                     }
                 }
-                else if SLP["one"] = 1 and n = 1 and dead < 2 and top:thrust < floorT {
-                    local e is top.
-                    set top to left.
-                    if dead = 1 { set left to right. }
-                    else {
-                        set left to right.
-                        set right to e.
+                else if n < 3 and dead < 2 {
+                    local bad is 0.
+                    if left:thrust < floorT { set bad to left. }
+                    else if n = 2 and right:thrust < floorT { set bad to right. }
+                    if bad:istype("Part") {
+                        local fresh is top.
+                        if n = 1 and not broken:contains(right) { set fresh to right. }
+                        broken:add(bad).
+                        set dead to dead + 1.
+                        fresh:activate.
+                        if fresh = right {
+                            set right to left.
+                            set left to fresh.
+                        }
+                        else {
+                            if bad = left { set left to fresh. }
+                            else { set right to fresh. }
+                            set top to bad.
+                        }
+                        set tSwap to now.
+                        hudtext("Engine out: relight", 15, 2, 22, red, false).
                     }
-                    if dead = 1 { set right to e. }
-                    set dead to dead + 1.
-                    top:activate.
-                    set tSwap to now.
-                    hudtext("Engine out: relight", 15, 2, 22, red, false).
                 }
             }
             set nw to n.
@@ -657,8 +670,8 @@ function shipLand {
 
             set nRate to nRate + ((facing:forevector - nPrev) / dt - nRate) * min(1, dt / 0.1).
             set nPrev to facing:forevector.
-            local cx is px - away + SLP["xo"] + 6 * slK * nx.
-            local cs is ps + 6 * slK * ns.
+            local cx is px - away + SLP["xo"] + 6 * slK * (nx + vdot(trim, ax)).
+            local cs is ps + 6 * slK * (ns + vdot(trim, sy)).
             local cvx is vx + 6 * slK * vdot(nRate, ax).
             local cvs is vs + 6 * slK * vdot(nRate, sy).
             set pushX to pushX + (air[0] - pushX) * min(1, dt / 0.4).
@@ -746,12 +759,8 @@ function shipLand {
                 set sdP to sdP + sdR * dt.
             }
             local mid is left:position.
-            if SLP["one"] = 1 and n = 1 { set mid to top:position. }
-            if n > 1 and dead = 0 { set mid to mid + right:position * slLimit((z1 - SLP["z1"]) / 1.1, 0, 1). }
-            if n > 2 {
-                if dead = 2 { set mid to top:position. }
-                else { set mid to mid + top:position. }
-            }
+            if n = 2 or n = 3 and dead = 0 { set mid to mid + right:position. }
+            if n = 3 and dead < 2 { set mid to mid + top:position. }
             local off is vxcl(facing:forevector, -mid:normalized).
             set trim to trim + (off - trim) * min(1, dt / 0.6).
             local ang is arctan2(-nx, nh).
@@ -803,17 +812,17 @@ function shipLand {
                 slFlaps(flapList, 78, 78, 0).
                 set flapStep to 2.
             }
-            if armStep = 0 and away = 0 and z < SLP["zarm"] {
+            if not water and armStep = 0 and away = 0 and z < SLP["zarm"] {
                 tower:connection:sendmessage("MechazillaArms," + SLP["armRot"] + "," + SLP["va"] + ",14,true").
                 set armStep to 1.
             }
-            else if armStep = 1 and away = 0 and z < 2.4 {
+            else if not water and armStep = 1 and away = 0 and z < 2.4 {
                 tower:connection:sendmessage("MechazillaArms," + SLP["armRot"] + ",10,66,false").
                 set armStep to 2.
             }
             if tOff > 0 {
                 set phase to "CAUGHT".
-                if now > tOff + SLP["co"] or away < 0 {
+                if now > tOff + SLP["co"] or away < 0 or water {
                     set slThr to 0.
                     for e in engList { e:shutdown. }
                     set done to true.
@@ -822,7 +831,7 @@ function shipLand {
             else if floorZ <= 0 or (floorZ < 0.6 and down < 0.1) {
                 set tOff to now.
                 right:shutdown.
-                if SLP["one"] = 0 { top:shutdown. }
+                top:shutdown.
                 set n to 1.
                 set phase to "CAUGHT".
                 print "SHIPLAND TOUCH v " + round(down, 2) + " along " + round(px, 2) + " side " + round(ps, 2) + " tilt " + round(vang(upv, facing:forevector), 1).

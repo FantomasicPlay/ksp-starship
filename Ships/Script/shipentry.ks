@@ -1,6 +1,6 @@
 @lazyglobal off.
 
-local SEP is lexicon("lat", 28.5234, "lng", -80.6350, "end", 5757, "hStart", 78000, "vStart", -214.8, "nrmMax", 60, "lat1", 0, "lng1", 0, "rot", 0, "rotEnd", 0, "rotLow", 15000, "rotTop", 40000, "vHor", 7401, "missMax", 25000, "missK", 1,
+local SEP is lexicon("lat", 28.5234, "lng", -80.6350, "end", 5757, "hStart", 78000, "vStart", -214.8, "nrmMax", 60, "lat1", 0, "lng1", 0, "rot", 0, "rotEnd", 0, "rotLow", 15000, "rotTop", 40000, "dLat", 0, "dLng", 0, "vHor", 7401, "missMax", 25000, "missK", 1,
     "hRcs", 40000, "hFine", 62000, "hFix", 60000, "hLog", 90000).
 local SEM is list().
 local SECD is list().
@@ -275,7 +275,7 @@ function seArrive {
 
 function seOff {
     parameter a.
-    if body:radius < 5000000 { return SEP["lat0"] - a[1]. }
+    if body:radius < 5000000 { return SEP["lat0"] + SEP["dLat"] - a[1]. }
     local d is arccos(seLim(sin(SEP["lat0"]) * sin(SEP["lat"]) + cos(SEP["lat0"]) * cos(SEP["lat"]) * cos(SEP["lng0"] - SEP["lng"]), -1, 1)).
     return cos(d) * (SEP["lat0"] - a[1]) + sin(d) * constant:radtodeg * (SEP["sl"] - a[4]).
 }
@@ -318,6 +318,14 @@ function seLook {
     seLean(side).
     local rate is 360 / ship:orbit:period - 360 / body:rotationperiod.
     local pro is -120.
+    local deep is -200.
+    if body:radius < 5000000 {
+        set pro to pro - max(0, ship:orbit:periapsis - 200000) / 2500.
+        set deep to -260.
+        local back is seLim((ship:orbit:periapsis - 130000) * 1.17, 0, 260000) / body:radius * constant:radtodeg.
+        set SEP["dLat"] to -back * cos(SETAB[0][5]).
+        set SEP["dLng"] to -back * sin(SETAB[0][5]) / cos(SEP["lat0"]).
+    }
     local t0 is time:seconds + 400.
     local best is list(0, 0, 0, 1e9).
     local last is 70.
@@ -327,8 +335,8 @@ function seLook {
         local a is seArrive(t0, pro, 0).
         from { local i is 0. } until i > 5 or a[0] = 0 step { set i to i + 1. } do {
             local b is seArrive(t0, pro - 1, nrm).
-            set pro to seLim(pro - seLim((SEP["vStart"] - a[3]) / (b[3] - a[3]), -25, 25), -200, -60).
-            local dl is seWrap(SEP["lng0"] - a[2]).
+            set pro to seLim(pro - seLim((SEP["vStart"] - a[3]) / (b[3] - a[3]), -25, 25), deep, -60).
+            local dl is seWrap(SEP["lng0"] + SEP["dLng"] - a[2]).
             if i = 0 and k = 0 and dl < 0 { set dl to dl + 360. }
             set t0 to t0 + dl / rate.
             if i > 1 {
@@ -466,9 +474,64 @@ function seOnTrack {
     return abs(d[2]) < far and abs(d[3]) < 250000.
 }
 
+local SEGAS is list().
+function seAir {
+    if SEGAS:length > 0 { return. }
+    local at is body:atm.
+    from { local h is 0. } until h > at:height + 1000 step { set h to h + 1000. } do {
+        local k is constant:idealgas * max(100, at:alttemp(min(h, at:height - 100))) / at:molarmass.
+        SEGAS:add(list(at:altitudepressure(h) * 101325 / k, sqrt(at:adbidx * k))).
+    }
+}
+
+function sePull {
+    parameter rv, vo, ax, bank, kg.
+    local rm is rv:mag.
+    local u is rv / rm.
+    local h is rm - body:radius.
+    local g is u * (-body:mu / rm ^ 2).
+    if h >= body:atm:height { return g. }
+    local va is vo - vcrs(rv, ax).
+    local vm is va:mag.
+    local w is va / vm.
+    local i is floor(max(0, h) / 1000).
+    local k is max(0, h) / 1000 - i.
+    local a is SEGAS[i].
+    local b is SEGAS[i + 1].
+    local cf is seCoef(vm / (a[1] + (b[1] - a[1]) * k), 70).
+    local press is (a[0] + (b[0] - a[0]) * k) * vm * vm / 2 / kg.
+    return g - w * (press * cf[0]) + (vxcl(w, u):normalized * cos(bank) + vcrs(u, w):normalized * sin(bank)) * (press * cf[1]).
+}
+
+function seDrop {
+    parameter bank, tick.
+    seAir().
+    wait 0.
+    local f is seFrame().
+    local rv is -body:position.
+    local vo is ship:velocity:orbit.
+    local kg is ship:mass * 1000.
+    local ax is f[2] * (constant:degtorad * 360 / body:rotationperiod).
+    local t is 0.
+    local h is altitude.
+    local n is 0.
+    until h < 8000 or t > 6000 {
+        local dt is choose 3 if h < body:atm:height else 8.
+        local am is sePull(rv + vo * (dt / 2), vo + sePull(rv, vo, ax, bank, kg) * (dt / 2), ax, bank, kg).
+        set rv to rv + (vo + am * (dt / 2)) * dt.
+        set vo to vo + am * dt.
+        set h to rv:mag - body:radius.
+        set t to t + dt.
+        set n to n + 1.
+        if mod(n, 8) = 0 { tick:call(). }
+    }
+    local u is rv:normalized.
+    return list(arcsin(vdot(u, f[2])), seWrap(f[3] + arctan2(vdot(u, f[1]), vdot(u, f[0])) - 360 * t / body:rotationperiod)).
+}
+
 function seFly {
     parameter tick, logPath is "".
-    if SEP["lat1"] = 0 { seLean(). }
+    if SEP["lat1"] = 0 { seLean(1). }
     local s is seState().
     set seIdx to 0.
     set seKd to 0.

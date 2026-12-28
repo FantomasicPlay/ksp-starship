@@ -1,4 +1,11 @@
 wait until ship:unpacked.
+for libName in list("common") {
+    if homeconnection:isconnected and exists("0:/lib/" + libName + ".ks") {
+        if not exists("1:/lib") createdir("1:/lib").
+        copypath("0:/lib/" + libName + ".ks", "1:/lib/" + libName + ".ks").
+    }
+    runoncepath("1:/lib/" + libName + ".ks").
+}
 
 
 if homeconnection:isconnected {
@@ -32,35 +39,27 @@ if homeconnection:isconnected {
 
 
 set RSS to false.
-set KSRSS to false.
-set STOCK to false.
 set AfterLaunch to false.
 set oldArms to true.
 set onOLM to false.
 set shipOnOLM to false.
-set LiftOffTime to -999.
-set TMinusCountdown to 17.
 if bodyexists("Earth") {
     if body("Earth"):radius > 1600000 {
         set RSS to true.
         set LaunchSites to lexicon("KSC", "28.549072,-80.655925").
     }
     else {
-        set KSRSS to true.
         set LaunchSites to lexicon("KSC", "28.50895,-81.20396").
     }
 }
 else {
     if body("Kerbin"):radius > 1000000 {
-        set KSRSS to true.
         set LaunchSites to lexicon("KSC", "-0.0970,-74.5833").
     }
     else {
-        set STOCK to true.
         set LaunchSites to lexicon("KSC", "-0.0972,-74.5577", "Dessert", "-6.5604,-143.95", "Woomerang", "45.2896,136.11", "Baikerbanur", "20.6635,-146.4210").
     }
 }
-set TowerOLMAngle to 1.332.
 set Scale to 1.
 if RSS set Scale to 1.6.
 
@@ -246,8 +245,8 @@ for x in range(0, OLM:modules:length) {
         dumpLines:add(x + "," + OLM:getmodulebyindex(x):name + "," + eid + "," + ren + "," + OLM:getmodulebyindex(x):hasaction("shutdown engine")).
     }
 }
-log "=== OLM module dump (" + time:seconds + ") ===" to "0:/TowerModuleDump.csv".
-for ln in dumpLines { log ln to "0:/TowerModuleDump.csv". }
+log "=== OLM module dump (" + time:seconds + ") ===" to LogPlace("TowerModuleDump.csv").
+for ln in dumpLines { log ln to LogPlace("TowerModuleDump.csv"). }
 print "Fueling: " + NrforFueling.
 
 for x in range(0, SteelPlate:modules:length) {
@@ -340,13 +339,6 @@ until False {
             SetDockingForce(parameter1).
         }
         else if command = "Countdown" {
-            set LiftOffTime to time:seconds + TMinusCountdown.
-        }
-        else if command = "StaticFire" {
-            StaticFireDeluge(parameter1).
-        }
-        else if command = "TMinusCountdown" {
-            set TMinusCountdown to parameter1.
         }
         else {
             PRINT "Unexpected message: " + RECEIVED:CONTENT.
@@ -368,7 +360,6 @@ function LiftOff {
     }
     wait until SHIP:PARTSNAMED("SEP.23.BOOSTER.INTEGRATED"):length = 0 and SHIP:PARTSNAMED("SEP.25.BOOSTER.CORE"):length = 0 and SHIP:PARTSNAMED("SEP.26.BOOSTER.CORE"):length = 0 and SHIP:PARTSNAMED("BLOCK.3.AFT"):length = 0 and SHIP:PARTSNAMED("FNB.BL3.BOOSTERAFT"):length = 0.
     set shipOnOLM to false.
-    set PlumeTimer to time:seconds+3.
     RetractSQD().
     RetractSQDArm().
     set curMod to 0.
@@ -432,55 +423,6 @@ function LiftOff {
         }
     }
     set AfterLaunch to true.
-}
-
-function StaticFireDeluge {
-    parameter T0.
-    set T0 to T0:toscalar.
-    wait until time:seconds - T0 > -10.
-        if OLM:hasmodule("ModuleEnginesFX") {
-            if OLM:getmodule("ModuleEnginesFX"):hasevent("activate engine") {
-                OLM:getmodule("ModuleEnginesFX"):doevent("activate engine").
-            }
-        }
-        if OLM:hasmodule("ModuleEnginesRF") {
-            if OLM:getmodule("ModuleEnginesRF"):hasevent("activate engine") {
-                OLM:getmodule("ModuleEnginesRF"):doevent("activate engine").
-            }
-        }
-    wait until time:seconds - T0 > -4.
-        if SteelPlate:hasmodule("ModuleEnginesFX") {
-            if SteelPlate:getmodule("ModuleEnginesFX"):hasevent("activate engine") {
-                SteelPlate:getmodule("ModuleEnginesFX"):doevent("activate engine").
-            }
-        }
-        if SteelPlate:hasmodule("ModuleEnginesRF") {
-            if SteelPlate:getmodule("ModuleEnginesRF"):hasevent("activate engine") {
-                SteelPlate:getmodule("ModuleEnginesRF"):doevent("activate engine").
-            }
-        }
-    wait until time:seconds - T0 > 2.
-        if OLM:hasmodule("ModuleEnginesFX") {
-            if OLM:getmodule("ModuleEnginesFX"):hasevent("shutdown engine") {
-                OLM:getmodule("ModuleEnginesFX"):doevent("shutdown engine").
-            }
-        }
-        if OLM:hasmodule("ModuleEnginesRF") {
-            if OLM:getmodule("ModuleEnginesRF"):hasevent("shutdown engine") {
-                OLM:getmodule("ModuleEnginesRF"):doevent("shutdown engine").
-            }
-        }
-    wait until time:seconds - T0 > 9.
-        if SteelPlate:hasmodule("ModuleEnginesFX") {
-            if SteelPlate:getmodule("ModuleEnginesFX"):hasevent("shutdown engine") {
-                SteelPlate:getmodule("ModuleEnginesFX"):doevent("shutdown engine").
-            }
-        }
-        if SteelPlate:hasmodule("ModuleEnginesRF") {
-            if SteelPlate:getmodule("ModuleEnginesRF"):hasevent("shutdown engine") {
-                SteelPlate:getmodule("ModuleEnginesRF"):doevent("shutdown engine").
-            }
-        }
 }
 
 function LandingDeluge {
@@ -714,26 +656,3 @@ function RenameOLM {
     }
 }
 
-function sendMessage {
-    parameter ves, msg.
-    set cnx to ves:connection.
-    if cnx:isconnected {
-        if cnx:sendmessage(msg) {
-            if msg = "ping" {}
-            else {
-                print "message sent: (" + msg + ")".
-                set LastMessageSentTime to time:seconds.
-            }
-        }
-        else {
-            print "message could not be sent!! (" + msg + ")".
-            HUDTEXT("Sending a Message failed!", 10, 2, 20, red, false).
-            set LastMessageSentTime to time:seconds.
-        }.
-    }
-    else {
-        print "connection could not be established..".
-        HUDTEXT("Sending a Message failed due to Connection problems..", 10, 2, 20, red, false).
-        set LastMessageSentTime to time:seconds.
-    }
-}
