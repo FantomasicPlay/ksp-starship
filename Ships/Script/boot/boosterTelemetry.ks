@@ -282,7 +282,7 @@ set Planet1G to CONSTANT():G * (ship:body:mass / (ship:body:radius * ship:body:r
 set Tminus to false.
 
 local bTelemetry is GUI(150).
-    set bTelemetry:style:bg to "starship_img/telemetry_bg".
+    set bTelemetry:style:bg to "starship/img/telemetry_bg".
     set bTelemetry:skin:label:textcolor to white.
     set bTelemetry:skin:textfield:textcolor to white.
     set bTelemetry:skin:label:font to "Arial Bold".
@@ -294,8 +294,8 @@ local boosterAttitude is bAttitudeTelemetry:addvlayout().
 local missionTimeDisplay is bAttitudeTelemetry:addvlayout().
 local shipSpace is bAttitudeTelemetry:addvlayout().
 local EngBG is boosterCluster:addlabel(). 
-    set EngBG:style:bg to "starship_img/EngPicBooster/zero".
-    if BoosterType:contains("Block3") set EngBG:style:bg to "starship_img/EngPicBooster3/zero".
+    set EngBG:style:bg to "starship/img/EngPicBooster/zero".
+    if BoosterType:contains("Block3") set EngBG:style:bg to "starship/img/EngPicBooster3/zero".
 local Eng1 is boosterCluster:addlabel().
 local Eng2 is boosterCluster:addlabel().
 local Eng3 is boosterCluster:addlabel().
@@ -332,7 +332,7 @@ local Eng33 is boosterCluster:addlabel().
 set EngClusterDisplay to List(Eng1, Eng2, Eng3, Eng4, Eng5, Eng6, Eng7, Eng8, Eng9, Eng10, Eng11, Eng12, Eng13, 
             Eng14, Eng15, Eng16, Eng17, Eng18, Eng19, Eng20, Eng21, Eng22, Eng23, Eng24, Eng25, Eng26, Eng27, Eng28, Eng29, Eng30, Eng31, Eng32, Eng33).
 for lbl in EngClusterDisplay {
-    set lbl:style:bg to "starship_img/EngPicBooster/0".
+    set lbl:style:bg to "starship/img/EngPicBooster/0".
 }
 local bSpeed is boosterStatus:addlabel("<b>SPEED  </b>").
     set bSpeed:style:wordwrap to false.
@@ -344,10 +344,10 @@ local bLOXLabel is bLOX:addlabel("<b>LOX  </b>").
     set bLOXLabel:style:wordwrap to false.
 local bLOXBorder is bLOX:addlabel("").
     set bLOXBorder:style:align to "CENTER".
-    set bLOXBorder:style:bg to "starship_img/telemetry_bg".
+    set bLOXBorder:style:bg to "starship/img/telemetry_bg".
 local bLOXSlider is bLOX:addlabel().
     set bLOXSlider:style:align to "CENTER".
-    set bLOXSlider:style:bg to "starship_img/telemetry_fuel".
+    set bLOXSlider:style:bg to "starship/img/telemetry_fuel".
 local bLOXNumber is bLOX:addlabel("100%").
     set bLOXNumber:style:wordwrap to false.
     set bLOXNumber:style:align to "LEFT".
@@ -357,17 +357,17 @@ local bCH4Label is bCH4:addlabel("<b>CH4  </b>").
     set bCH4Label:style:wordwrap to false.
 local bCH4Border is bCH4:addlabel("").
     set bCH4Border:style:align to "CENTER".
-    set bCH4Border:style:bg to "starship_img/telemetry_bg".
+    set bCH4Border:style:bg to "starship/img/telemetry_bg".
 local bCH4Slider is bCH4:addlabel().
     set bCH4Slider:style:align to "CENTER".
-    set bCH4Slider:style:bg to "starship_img/telemetry_fuel".
+    set bCH4Slider:style:bg to "starship/img/telemetry_fuel".
 local bCH4Number is bCH4:addlabel("100%").
     set bCH4Number:style:wordwrap to false.
     set bCH4Number:style:align to "LEFT".
 
 local bThrust is boosterStatus:addlabel("<b>THRUST  </b>").
 local bAttitude is boosterAttitude:addlabel().
-    set bAttitude:style:bg to "starship_img/booster".
+    set bAttitude:style:bg to "starship/img/booster".
 local missionTimeLabel is missionTimeDisplay:addlabel().
 local ClockHeader is missionTimeDisplay:addlabel().
     set ClockHeader:style:align to "center".
@@ -675,9 +675,9 @@ function GUIupdate {
     else set currentPitch to vAng(facing:forevector,up:vector).
     if round(currentPitch) = 360 set currentPitch to 0.
 
-    if ShipConnectedToBooster and (ShipType:contains("Block2") or ShipType:contains("Block3")) set bAttitude:style:bg to "starship_img/StackAttitude/Block2/"+round(currentPitch):tostring.
-    else if ShipConnectedToBooster set bAttitude:style:bg to "starship_img/StackAttitude/"+round(currentPitch):tostring.
-    else set bAttitude:style:bg to "starship_img/BoosterAttitude/"+round(currentPitch):tostring.
+    if ShipConnectedToBooster and (ShipType:contains("Block2") or ShipType:contains("Block3")) set bAttitude:style:bg to "starship/img/StackAttitude/Block2/"+round(currentPitch):tostring.
+    else if ShipConnectedToBooster set bAttitude:style:bg to "starship/img/StackAttitude/"+round(currentPitch):tostring.
+    else set bAttitude:style:bg to "starship/img/BoosterAttitude/"+round(currentPitch):tostring.
 
     if not MaxQ and airspeed > 2 {
         if qCheck = 1 {
@@ -781,41 +781,41 @@ function GUIupdate {
                     set ActiveRC to 3.
                     set x to 1.
                     until x > 3 {
-                        set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster/"+x.
+                        set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster/"+x.
                         set x to x+1.
                     }
                     until x > 33 {
-                        set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster/0".
+                        set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster/0".
                         set x to x+1.
                     }
                 } else if (Mode = "2Inner" or Mode = "MiddleTwo") and ModeChanged {
                     set ActiveRC to 5.
                     set x to 1.
                     until x > 13 {
-                        if x = 1 or x = 2 or x = 3 or x = 7 or x = 11 set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster/"+x.
-                        else set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster/0".
+                        if x = 1 or x = 2 or x = 3 or x = 7 or x = 11 set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster/"+x.
+                        else set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster/0".
                         set x to x+1.
                     }
                     until x > 33 {
-                        set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster/0".
+                        set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster/0".
                         set x to x+1.
                     }
                 } else if (Mode = "Middle Inner" or Mode = "Inner" or Mode = "Middle Ten" or Mode = "MiddleEight") and ModeChanged {
                     set ActiveRC to 13.
                     set x to 1.
                     until x > 13 {
-                        set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster/"+x.
+                        set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster/"+x.
                         set x to x+1.
                     }
                     until x > 33 {
-                        set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster/0".
+                        set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster/0".
                         set x to x+1.
                     }
                 } else if (Mode = "All Engines" or Mode = "All" or Mode = "Outer Twenty" or Mode = "OuterTwenty") and ModeChanged {
                     set ActiveRC to 33.
                     set x to 1.
                     until x > 33 {
-                        set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster/"+x.
+                        set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster/"+x.
                         set x to x+1.
                     }
                 }
@@ -824,41 +824,41 @@ function GUIupdate {
                     set ActiveRC to 3.
                     set x to 1.
                     until x > 3 {
-                        set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster3/"+x.
+                        set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster3/"+x.
                         set x to x+1.
                     }
                     until x > 33 {
-                        set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster3/0".
+                        set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster3/0".
                         set x to x+1.
                     }
                 } else if (Mode = "2Inner" or Mode = "MiddleTwo" or Mode = "Middle Two") and ModeChanged {
                     set ActiveRC to 5.
                     set x to 1.
                     until x > 13 {
-                        if x = 1 or x = 2 or x = 3 or x = 6 or x = 11 set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster3/"+x.
-                        else set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster3/0".
+                        if x = 1 or x = 2 or x = 3 or x = 6 or x = 11 set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster3/"+x.
+                        else set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster3/0".
                         set x to x+1.
                     }
                     until x > 33 {
-                        set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster3/0".
+                        set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster3/0".
                         set x to x+1.
                     }
                 } else if (Mode = "Middle Inner" or Mode = "Inner" or Mode = "Middle Ten" or Mode = "MiddleEight" or Mode = "Middle Eight") and ModeChanged {
                     set ActiveRC to 13.
                     set x to 1.
                     until x > 13 {
-                        set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster3/"+x.
+                        set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster3/"+x.
                         set x to x+1.
                     }
                     until x > 33 {
-                        set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster3/0".
+                        set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster3/0".
                         set x to x+1.
                     }
                 } else if (Mode = "All Engines" or Mode = "All" or Mode = "Outer Twenty" or Mode = "OuterTwenty") and ModeChanged {
                     set ActiveRC to 33.
                     set x to 1.
                     until x > 33 {
-                        set EngClusterDisplay[x-1]:style:bg to "starship_img/EngPicBooster3/"+x.
+                        set EngClusterDisplay[x-1]:style:bg to "starship/img/EngPicBooster3/"+x.
                         set x to x+1.
                     }
                 } else if Mode = "NaN" {
@@ -871,12 +871,12 @@ function GUIupdate {
             if ShipConnectedToBooster or BoosterType:contains("Block3") { 
                 for uieng in BoosterSingleEnginesRB {
                     if uieng:hassuffix("activate") and not BoosterType:contains("Block3") {
-                        if uieng:thrust > 60*Scale set EngClusterDisplay[z+12]:style:bg to "starship_img/EngPicBooster/" + (z+13).
-                        else set EngClusterDisplay[z+12]:style:bg to "starship_img/EngPicBooster/0".
+                        if uieng:thrust > 60*Scale set EngClusterDisplay[z+12]:style:bg to "starship/img/EngPicBooster/" + (z+13).
+                        else set EngClusterDisplay[z+12]:style:bg to "starship/img/EngPicBooster/0".
                     }
                     else if uieng:hassuffix("activate") {
-                        if uieng:thrust > 60*Scale set EngClusterDisplay[z+12]:style:bg to "starship_img/EngPicBooster3/" + (z+13).
-                        else set EngClusterDisplay[z+12]:style:bg to "starship_img/EngPicBooster3/0".
+                        if uieng:thrust > 60*Scale set EngClusterDisplay[z+12]:style:bg to "starship/img/EngPicBooster3/" + (z+13).
+                        else set EngClusterDisplay[z+12]:style:bg to "starship/img/EngPicBooster3/0".
                     }
                     set z to z+1.
                 }
@@ -884,24 +884,24 @@ function GUIupdate {
             }
             for uieng in BoosterSingleEnginesRC {
                 if uieng:hassuffix("activate") and not BoosterType:contains("Block3") {
-                    if uieng:thrust > 60*Scale set EngClusterDisplay[z-1]:style:bg to "starship_img/EngPicBooster/" + (z).
-                    else set EngClusterDisplay[z-1]:style:bg to "starship_img/EngPicBooster/0".
+                    if uieng:thrust > 60*Scale set EngClusterDisplay[z-1]:style:bg to "starship/img/EngPicBooster/" + (z).
+                    else set EngClusterDisplay[z-1]:style:bg to "starship/img/EngPicBooster/0".
                 }
                 else if uieng:hassuffix("activate") {
-                    if uieng:thrust > 60*Scale set EngClusterDisplay[z-1]:style:bg to "starship_img/EngPicBooster3/" + (z).
-                    else set EngClusterDisplay[z-1]:style:bg to "starship_img/EngPicBooster3/0".
+                    if uieng:thrust > 60*Scale set EngClusterDisplay[z-1]:style:bg to "starship/img/EngPicBooster3/" + (z).
+                    else set EngClusterDisplay[z-1]:style:bg to "starship/img/EngPicBooster3/0".
                 }
                 set z to z+1.
             }
         } 
         else 
             for EngLbl in EngClusterDisplay {
-                set EngLbl:style:bg to "starship_img/EngPicBooster/0".
+                set EngLbl:style:bg to "starship/img/EngPicBooster/0".
             }
     }
     else {
         for EngLbl in EngClusterDisplay {
-            set EngLbl:style:bg to "starship_img/EngPicBooster/0".
+            set EngLbl:style:bg to "starship/img/EngPicBooster/0".
         }
     }
 
@@ -932,12 +932,12 @@ function GUIupdate {
         set bCH4Number:text to round(boosterCH4,1) + "%".
     }
 
-    if boosterLOX < 1 and boosterLOX > 0.5 set bLOXSlider:style:bg to "starship_img/telemetry_fuel_grey".
+    if boosterLOX < 1 and boosterLOX > 0.5 set bLOXSlider:style:bg to "starship/img/telemetry_fuel_grey".
     else if boosterLOX < 0.5 set bLOXSlider:style:bg to "".
-    else set bLOXSlider:style:bg to "starship_img/telemetry_fuel".
-    if boosterCH4 < 1 and boosterCH4 > 0.5 set bCH4Slider:style:bg to "starship_img/telemetry_fuel_grey".
+    else set bLOXSlider:style:bg to "starship/img/telemetry_fuel".
+    if boosterCH4 < 1 and boosterCH4 > 0.5 set bCH4Slider:style:bg to "starship/img/telemetry_fuel_grey".
     else if boosterCH4 < 0.5 set bCH4Slider:style:bg to "".
-    else set bCH4Slider:style:bg to "starship_img/telemetry_fuel".
+    else set bCH4Slider:style:bg to "starship/img/telemetry_fuel".
 
     set missionTimerNow to time:seconds-missionTimer.
     if missionTimerNow < 0 {

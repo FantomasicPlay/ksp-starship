@@ -9,9 +9,9 @@ Original work: [KSP_Starship-kOS-Interface](https://github.com/Nubro24/KSP_Stars
 The files below are that work or modified versions of it. They stay under GPL-3.0, changes included:
 
 - `Ships/Script/booster.ks`, `Ships/Script/starship.ks`, `Ships/Script/tower.ks`
-- `Ships/Script/lib/common.ks`, `Ships/Script/lib/tower.ks`
+- `Ships/Script/starship/lib/common.ks`, `Ships/Script/starship/lib/tower.ks`
 - `Ships/Script/boot/`
-- `Ships/Script/starship_img/`
+- `Ships/Script/starship/img/`
 - `GameData/StarshipInterface/`
 - `overlay/ui/img/booster.png`, `overlay/ui/img/ship.png`, `overlay/ui/img/eng-booster/`, `overlay/ui/img/eng-booster3/`
 
@@ -21,9 +21,9 @@ Modified by FantomasicPlay between September and December 2026: ascent, boostbac
 
 Copyright (c) 2026 FantomasicPlay. Licensed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/):
 
-- `Ships/Script/shipentry.ks`, `Ships/Script/shipland.ks`, `Ships/Script/shipdock.ks`, `Ships/Script/shipwin.ks`
-- `Ships/Script/lib/ships.ks`, `Ships/Script/lib/plan.ks`, `Ships/Script/lib/man.ks`, `Ships/Script/lib/win.ks`, `Ships/Script/lib/boosters.ks`
-- `Ships/Script/starship_win/`
+- `Ships/Script/starship/shipentry.ks`, `Ships/Script/starship/shipland.ks`, `Ships/Script/starship/shipdock.ks`, `Ships/Script/starship/shipwin.ks`
+- `Ships/Script/starship/lib/ships.ks`, `Ships/Script/starship/lib/plan.ks`, `Ships/Script/starship/lib/man.ks`, `Ships/Script/starship/lib/win.ks`, `Ships/Script/starship/lib/boosters.ks`
+- `Ships/Script/starship/win/`
 - `overlay/`, except the images listed above and `overlay/ui/img/earth.png`
 - `plugins/`
 

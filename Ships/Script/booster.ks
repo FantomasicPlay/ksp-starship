@@ -1,9 +1,9 @@
 wait until ship:unpacked.
 
 for libName in list("common", "tower", "win", "boosters") {
-    if homeconnection:isconnected and exists("0:/lib/" + libName + ".ks") {
+    if homeconnection:isconnected and exists("0:/starship/lib/" + libName + ".ks") {
         if not exists("1:/lib") createdir("1:/lib").
-        copypath("0:/lib/" + libName + ".ks", "1:/lib/" + libName + ".ks").
+        copypath("0:/starship/lib/" + libName + ".ks", "1:/lib/" + libName + ".ks").
     }
     runoncepath("1:/lib/" + libName + ".ks").
 }

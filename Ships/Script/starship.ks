@@ -1,8 +1,8 @@
 wait until ship:unpacked.
 for libName in list("common", "tower", "ships", "plan", "man", "win") {
-    if homeconnection:isconnected and exists("0:/lib/" + libName + ".ks") {
+    if homeconnection:isconnected and exists("0:/starship/lib/" + libName + ".ks") {
         if not exists("1:/lib") createdir("1:/lib").
-        copypath("0:/lib/" + libName + ".ks", "1:/lib/" + libName + ".ks").
+        copypath("0:/starship/lib/" + libName + ".ks", "1:/lib/" + libName + ".ks").
     }
     runoncepath("1:/lib/" + libName + ".ks").
 }
@@ -388,17 +388,17 @@ if homeconnection:isconnected and exists("0:/settings.json") and (ship:status = 
     }
 }
 if homeconnection:isconnected {
-    if exists("0:/shipentry.ks") and exists("0:/shipland.ks") {
-        runoncepath("0:/shipentry.ks").
-        runoncepath("0:/shipland.ks").
+    if exists("0:/starship/shipentry.ks") and exists("0:/starship/shipland.ks") {
+        runoncepath("0:/starship/shipentry.ks").
+        runoncepath("0:/starship/shipland.ks").
         set OwnEntryLoaded to true.
     }
-    if exists("0:/shipdock.ks") {
-        runoncepath("0:/shipdock.ks").
+    if exists("0:/starship/shipdock.ks") {
+        runoncepath("0:/starship/shipdock.ks").
         set DockHave to true.
     }
-    if exists("0:/shipwin.ks") {
-        runoncepath("0:/shipwin.ks").
+    if exists("0:/starship/shipwin.ks") {
+        runoncepath("0:/starship/shipwin.ks").
         set SwHave to true.
     }
 }
@@ -1231,7 +1231,7 @@ function LogShipFlightData {
 
 
 local g is GUI(600).
-set g:style:bg to "starship_img/starship_background".
+set g:style:bg to "starship/img/starship_background".
 set g:style:border:h to 10.
 set g:style:border:v to 10.
 set g:style:padding:v to 0.
@@ -1239,14 +1239,14 @@ set g:style:padding:h to 0.
 set g:x to -130.
 SetInterfaceLocation().
 
-set g:skin:popupwindow:normal:bg to "starship_img/starship_background".
-set g:skin:popupwindow:on:bg to "starship_img/starship_background".
-set g:skin:popupwindow:hover:bg to "starship_img/starship_background".
-set g:skin:popupwindow:hover_on:bg to "starship_img/starship_background".
-set g:skin:popupwindow:active:bg to "starship_img/starship_background".
-set g:skin:popupwindow:active_on:bg to "starship_img/starship_background".
-set g:skin:popupwindow:focused:bg to "starship_img/starship_background".
-set g:skin:popupwindow:focused_on:bg to "starship_img/starship_background".
+set g:skin:popupwindow:normal:bg to "starship/img/starship_background".
+set g:skin:popupwindow:on:bg to "starship/img/starship_background".
+set g:skin:popupwindow:hover:bg to "starship/img/starship_background".
+set g:skin:popupwindow:hover_on:bg to "starship/img/starship_background".
+set g:skin:popupwindow:active:bg to "starship/img/starship_background".
+set g:skin:popupwindow:active_on:bg to "starship/img/starship_background".
+set g:skin:popupwindow:focused:bg to "starship/img/starship_background".
+set g:skin:popupwindow:focused_on:bg to "starship/img/starship_background".
 set g:skin:popupwindow:border:v to 10.
 set g:skin:popupwindow:border:h to 10.
 set g:skin:popupwindow:margin:v to 0.
@@ -1257,37 +1257,37 @@ set g:skin:popupwindow:height to 150.
 set g:skin:popupmenuitem:fontsize to 18.
 
 
-set g:skin:button:bg to "starship_img/starship_background".
-set g:skin:button:on:bg to "starship_img/starship_background_light".
-set g:skin:button:hover:bg to "starship_img/starship_background_light".
-set g:skin:button:hover_on:bg to "starship_img/starship_background_light".
-set g:skin:button:active:bg to "starship_img/starship_background_light".
-set g:skin:button:active_on:bg to "starship_img/starship_background_light".
+set g:skin:button:bg to "starship/img/starship_background".
+set g:skin:button:on:bg to "starship/img/starship_background_light".
+set g:skin:button:hover:bg to "starship/img/starship_background_light".
+set g:skin:button:hover_on:bg to "starship/img/starship_background_light".
+set g:skin:button:active:bg to "starship/img/starship_background_light".
+set g:skin:button:active_on:bg to "starship/img/starship_background_light".
 set g:skin:button:border:v to 10.
 set g:skin:button:border:h to 10.
 set g:skin:button:textcolor to white.
 
 set g:skin:textfield:textcolor to white.
-set g:skin:textfield:bg to "starship_img/starship_background".
-set g:skin:textfield:on:bg to "starship_img/starship_background_light".
-set g:skin:textfield:hover:bg to "starship_img/starship_background_light".
-set g:skin:textfield:hover_on:bg to "starship_img/starship_background_light".
-set g:skin:textfield:active:bg to "starship_img/starship_background_light".
-set g:skin:textfield:active_on:bg to "starship_img/starship_background_light".
-set g:skin:textfield:focused:bg to "starship_img/starship_background_light".
-set g:skin:textfield:focused_on:bg to "starship_img/starship_background_light".
+set g:skin:textfield:bg to "starship/img/starship_background".
+set g:skin:textfield:on:bg to "starship/img/starship_background_light".
+set g:skin:textfield:hover:bg to "starship/img/starship_background_light".
+set g:skin:textfield:hover_on:bg to "starship/img/starship_background_light".
+set g:skin:textfield:active:bg to "starship/img/starship_background_light".
+set g:skin:textfield:active_on:bg to "starship/img/starship_background_light".
+set g:skin:textfield:focused:bg to "starship/img/starship_background_light".
+set g:skin:textfield:focused_on:bg to "starship/img/starship_background_light".
 set g:skin:textfield:border:v to 10.
 set g:skin:textfield:border:h to 10.
 set g:skin:textfield:fontsize to 19.
 
 set g:skin:toggle:fontsize to 15.
 set g:skin:toggle:wordwrap to false.
-set g:skin:toggle:bg to "starship_img/starship_radiobutton".
-set g:skin:toggle:on:bg to "starship_img/starship_radiobutton_on".
-set g:skin:toggle:hover:bg to "starship_img/starship_radiobutton_hover".
-set g:skin:toggle:hover_on:bg to "starship_img/starship_radiobutton_on".
-set g:skin:toggle:active:bg to "starship_img/starship_radiobutton_on".
-set g:skin:toggle:active_on:bg to "starship_img/starship_radiobutton_on".
+set g:skin:toggle:bg to "starship/img/starship_radiobutton".
+set g:skin:toggle:on:bg to "starship/img/starship_radiobutton_on".
+set g:skin:toggle:hover:bg to "starship/img/starship_radiobutton_hover".
+set g:skin:toggle:hover_on:bg to "starship/img/starship_radiobutton_on".
+set g:skin:toggle:active:bg to "starship/img/starship_radiobutton_on".
+set g:skin:toggle:active_on:bg to "starship/img/starship_radiobutton_on".
 set g:skin:toggle:border:left to 0.
 set g:skin:toggle:border:top to 0.
 set g:skin:toggle:border:right to 0.
@@ -1305,7 +1305,7 @@ set launchlabel:style:height to 35.
 set launchlabel:style:border:v to 10.
 set launchlabel:style:border:h to 10.
 set launchlabel:style:align to "CENTER".
-set launchlabel:style:bg to "starship_img/starship_background_dark".
+set launchlabel:style:bg to "starship/img/starship_background_dark".
 set launchlabel:tooltip to "Launch Button Inhibited".
 launchlabel:hide().
 local launchbutton to topbuttonbar:addbutton("<size=16>LAUNCH</size>").
@@ -1319,7 +1319,7 @@ set landlabel:style:height to 35.
 set landlabel:style:border:v to 10.
 set landlabel:style:border:h to 10.
 set landlabel:style:align to "CENTER".
-set landlabel:style:bg to "starship_img/starship_background_dark".
+set landlabel:style:bg to "starship/img/starship_background_dark".
 set landlabel:tooltip to "De-orbit Button Inhibited".
 landlabel:hide().
 local landbutton to topbuttonbar:addbutton("<size=16>DE-ORBIT & LAND</size>").
@@ -1337,12 +1337,12 @@ local statusbutton is topbuttonbar:addbutton().
 set statusbutton:toggle to true.
 set statusbutton:style:width to 35.
 set statusbutton:style:height to 35.
-set statusbutton:style:bg to "starship_img/starship_status".
-set statusbutton:style:on:bg to "starship_img/starship_status_on".
-set statusbutton:style:hover:bg to "starship_img/starship_status_hover".
-set statusbutton:style:hover_on:bg to "starship_img/starship_status_on".
-set statusbutton:style:active:bg to "starship_img/starship_status_hover".
-set statusbutton:style:active_on:bg to "starship_img/starship_status_hover".
+set statusbutton:style:bg to "starship/img/starship_status".
+set statusbutton:style:on:bg to "starship/img/starship_status_on".
+set statusbutton:style:hover:bg to "starship/img/starship_status_hover".
+set statusbutton:style:hover_on:bg to "starship/img/starship_status_on".
+set statusbutton:style:active:bg to "starship/img/starship_status_hover".
+set statusbutton:style:active_on:bg to "starship/img/starship_status_hover".
 set statusbutton:style:border:v to 0.
 set statusbutton:style:border:h to 0.
 set statusbutton:tooltip to "Status Page".
@@ -1350,12 +1350,12 @@ local crewbutton is topbuttonbar:addbutton().
 set crewbutton:toggle to true.
 set crewbutton:style:width to 35.
 set crewbutton:style:height to 35.
-set crewbutton:style:bg to "starship_img/starship_crew_icon".
-set crewbutton:style:on:bg to "starship_img/starship_crew_icon_on".
-set crewbutton:style:hover:bg to "starship_img/starship_crew_icon_hover".
-set crewbutton:style:hover_on:bg to "starship_img/starship_crew_icon_on".
-set crewbutton:style:active:bg to "starship_img/starship_crew_icon_hover".
-set crewbutton:style:active_on:bg to "starship_img/starship_crew_icon_hover".
+set crewbutton:style:bg to "starship/img/starship_crew_icon".
+set crewbutton:style:on:bg to "starship/img/starship_crew_icon_on".
+set crewbutton:style:hover:bg to "starship/img/starship_crew_icon_hover".
+set crewbutton:style:hover_on:bg to "starship/img/starship_crew_icon_on".
+set crewbutton:style:active:bg to "starship/img/starship_crew_icon_hover".
+set crewbutton:style:active_on:bg to "starship/img/starship_crew_icon_hover".
 set crewbutton:style:border:v to 0.
 set crewbutton:style:border:h to 0.
 set crewbutton:tooltip to "Crew Page".
@@ -1364,12 +1364,12 @@ local orbitbutton is topbuttonbar:addbutton().
 set orbitbutton:toggle to true.
 set orbitbutton:style:width to 35.
 set orbitbutton:style:height to 35.
-set orbitbutton:style:bg to "starship_img/starship_orbit".
-set orbitbutton:style:on:bg to "starship_img/starship_orbit_on".
-set orbitbutton:style:hover:bg to "starship_img/starship_orbit_hover".
-set orbitbutton:style:hover_on:bg to "starship_img/starship_orbit_on".
-set orbitbutton:style:active:bg to "starship_img/starship_orbit_hover".
-set orbitbutton:style:active_on:bg to "starship_img/starship_orbit_hover".
+set orbitbutton:style:bg to "starship/img/starship_orbit".
+set orbitbutton:style:on:bg to "starship/img/starship_orbit_on".
+set orbitbutton:style:hover:bg to "starship/img/starship_orbit_hover".
+set orbitbutton:style:hover_on:bg to "starship/img/starship_orbit_on".
+set orbitbutton:style:active:bg to "starship/img/starship_orbit_hover".
+set orbitbutton:style:active_on:bg to "starship/img/starship_orbit_hover".
 set orbitbutton:style:border:v to 0.
 set orbitbutton:style:border:h to 0.
 set orbitbutton:tooltip to "Orbit Page".
@@ -1377,12 +1377,12 @@ local enginebutton is topbuttonbar:addbutton().
 set enginebutton:toggle to true.
 set enginebutton:style:width to 35.
 set enginebutton:style:height to 35.
-set enginebutton:style:bg to "starship_img/starship_engine".
-set enginebutton:style:on:bg to "starship_img/starship_engine_on".
-set enginebutton:style:hover:bg to "starship_img/starship_engine_hover".
-set enginebutton:style:hover_on:bg to "starship_img/starship_engine_on".
-set enginebutton:style:active:bg to "starship_img/starship_engine_hover".
-set enginebutton:style:active_on:bg to "starship_img/starship_engine_hover".
+set enginebutton:style:bg to "starship/img/starship_engine".
+set enginebutton:style:on:bg to "starship/img/starship_engine_on".
+set enginebutton:style:hover:bg to "starship/img/starship_engine_hover".
+set enginebutton:style:hover_on:bg to "starship/img/starship_engine_on".
+set enginebutton:style:active:bg to "starship/img/starship_engine_hover".
+set enginebutton:style:active_on:bg to "starship/img/starship_engine_hover".
 set enginebutton:style:border:v to 0.
 set enginebutton:style:border:h to 0.
 set enginebutton:tooltip to "Engines Page".
@@ -1390,12 +1390,12 @@ local attitudebutton is topbuttonbar:addbutton().
 set attitudebutton:toggle to true.
 set attitudebutton:style:width to 35.
 set attitudebutton:style:height to 35.
-set attitudebutton:style:bg to "starship_img/starship_attitude".
-set attitudebutton:style:on:bg to "starship_img/starship_attitude_on".
-set attitudebutton:style:hover:bg to "starship_img/starship_attitude_hover".
-set attitudebutton:style:hover_on:bg to "starship_img/starship_attitude_on".
-set attitudebutton:style:active:bg to "starship_img/starship_attitude_hover".
-set attitudebutton:style:active_on:bg to "starship_img/starship_attitude_hover".
+set attitudebutton:style:bg to "starship/img/starship_attitude".
+set attitudebutton:style:on:bg to "starship/img/starship_attitude_on".
+set attitudebutton:style:hover:bg to "starship/img/starship_attitude_hover".
+set attitudebutton:style:hover_on:bg to "starship/img/starship_attitude_on".
+set attitudebutton:style:active:bg to "starship/img/starship_attitude_hover".
+set attitudebutton:style:active_on:bg to "starship/img/starship_attitude_hover".
 set attitudebutton:style:border:v to 0.
 set attitudebutton:style:border:h to 0.
 set attitudebutton:tooltip to "Manual Re-Entry Attitude Page (Landing armed @ 10km Radar Altitude)".
@@ -1403,12 +1403,12 @@ local cargobutton is topbuttonbar:addbutton().
 set cargobutton:toggle to true.
 set cargobutton:style:width to 35.
 set cargobutton:style:height to 35.
-set cargobutton:style:bg to "starship_img/starship_cargo".
-set cargobutton:style:on:bg to "starship_img/starship_cargo_on".
-set cargobutton:style:hover:bg to "starship_img/starship_cargo_hover".
-set cargobutton:style:hover_on:bg to "starship_img/starship_cargo_on".
-set cargobutton:style:active:bg to "starship_img/starship_cargo_hover".
-set cargobutton:style:active_on:bg to "starship_img/starship_cargo_hover".
+set cargobutton:style:bg to "starship/img/starship_cargo".
+set cargobutton:style:on:bg to "starship/img/starship_cargo_on".
+set cargobutton:style:hover:bg to "starship/img/starship_cargo_hover".
+set cargobutton:style:hover_on:bg to "starship/img/starship_cargo_on".
+set cargobutton:style:active:bg to "starship/img/starship_cargo_hover".
+set cargobutton:style:active_on:bg to "starship/img/starship_cargo_hover".
 set cargobutton:style:border:v to 0.
 set cargobutton:style:border:h to 0.
 set cargobutton:tooltip to "Cargo Page".
@@ -1417,12 +1417,12 @@ local towerbutton is topbuttonbar:addbutton().
 set towerbutton:toggle to true.
 set towerbutton:style:width to 35.
 set towerbutton:style:height to 35.
-set towerbutton:style:bg to "starship_img/starship_tower".
-set towerbutton:style:on:bg to "starship_img/starship_tower_on".
-set towerbutton:style:hover:bg to "starship_img/starship_tower_hover".
-set towerbutton:style:hover_on:bg to "starship_img/starship_tower_on".
-set towerbutton:style:active:bg to "starship_img/starship_tower_hover".
-set towerbutton:style:active_on:bg to "starship_img/starship_tower_hover".
+set towerbutton:style:bg to "starship/img/starship_tower".
+set towerbutton:style:on:bg to "starship/img/starship_tower_on".
+set towerbutton:style:hover:bg to "starship/img/starship_tower_hover".
+set towerbutton:style:hover_on:bg to "starship/img/starship_tower_on".
+set towerbutton:style:active:bg to "starship/img/starship_tower_hover".
+set towerbutton:style:active_on:bg to "starship/img/starship_tower_hover".
 set towerbutton:style:border:v to 0.
 set towerbutton:style:border:h to 0.
 set towerbutton:tooltip to "Tower Page".
@@ -1431,23 +1431,23 @@ local settingsbutton is topbuttonbar:addbutton().
 set settingsbutton:toggle to true.
 set settingsbutton:style:width to 35.
 set settingsbutton:style:height to 35.
-set settingsbutton:style:bg to "starship_img/starship_settings".
-set settingsbutton:style:on:bg to "starship_img/starship_settings_on".
-set settingsbutton:style:hover:bg to "starship_img/starship_settings_hover".
-set settingsbutton:style:hover_on:bg to "starship_img/starship_settings_on".
-set settingsbutton:style:active:bg to "starship_img/starship_settings_hover".
-set settingsbutton:style:active_on:bg to "starship_img/starship_settings_hover".
+set settingsbutton:style:bg to "starship/img/starship_settings".
+set settingsbutton:style:on:bg to "starship/img/starship_settings_on".
+set settingsbutton:style:hover:bg to "starship/img/starship_settings_hover".
+set settingsbutton:style:hover_on:bg to "starship/img/starship_settings_on".
+set settingsbutton:style:active:bg to "starship/img/starship_settings_hover".
+set settingsbutton:style:active_on:bg to "starship/img/starship_settings_hover".
 set settingsbutton:style:border:v to 0.
 set settingsbutton:style:border:h to 0.
 set settingsbutton:tooltip to "Settings Page".
 local g_close is topbuttonbar:addbutton("<size=20>X</size>").
 set g_close:style:textcolor to white.
-set g_close:style:bg to "starship_img/starship_blue_bg".
-set g_close:style:on:bg to "starship_img/starship_blue_bg".
-set g_close:style:hover:bg to "starship_img/starship_blue_bg".
-set g_close:style:hover_on:bg to "starship_img/starship_blue_bg".
-set g_close:style:active:bg to "starship_img/starship_blue_bg".
-set g_close:style:active_on:bg to "starship_img/starship_blue_bg".
+set g_close:style:bg to "starship/img/starship_blue_bg".
+set g_close:style:on:bg to "starship/img/starship_blue_bg".
+set g_close:style:hover:bg to "starship/img/starship_blue_bg".
+set g_close:style:hover_on:bg to "starship/img/starship_blue_bg".
+set g_close:style:active:bg to "starship/img/starship_blue_bg".
+set g_close:style:active_on:bg to "starship/img/starship_blue_bg".
 set g_close:style:margin:top to 6.
 set g_close:style:margin:right to 6.
 set g_close:style:width to 30.
@@ -1456,7 +1456,7 @@ set g_close:tooltip to "Close the GUI and shut down the CPU? (toggle CPU power t
 set g_close:onclick to {
     if not ClosingIsRunning {
         set ClosingIsRunning to true.
-        set textbox:style:bg to "starship_img/starship_main_square_bg".
+        set textbox:style:bg to "starship/img/starship_main_square_bg".
         Droppriority().
         ShowHomePage().
         set message1:text to "<b><color=red>Are you sure you want to Quit?</color></b>".
@@ -1679,7 +1679,7 @@ SetShipBGPage().
 local textboxvlayout1 is textbox:addvlayout().
 set textboxvlayout1:style:vstretch to true.
 local textboxvlayout2 is textbox:addvlayout().
-set textboxvlayout2:style:bg to "starship_img/starship_main_square_bg".
+set textboxvlayout2:style:bg to "starship/img/starship_main_square_bg".
 set textboxvlayout2:style:vstretch to true.
 set textboxvlayout2:style:width to 150.
 local message1 is textboxvlayout1:addlabel().
@@ -1716,7 +1716,7 @@ local icon22 is msgrow2:addlabel("").
 set icon22:style:margin:left to 10.
 set icon22:style:width to 30.
 set icon22:style:height to 30.
-set icon22:style:bg to "starship_img/starship_chip".
+set icon22:style:bg to "starship/img/starship_chip".
 local message22 is msgrow2:addlabel("AVNCS 0/3").
 set message22:style:wordwrap to false.
 set message22:style:margin:left to 8.
@@ -1730,7 +1730,7 @@ local icon32 is msgrow3:addlabel("").
 set icon32:style:margin:left to 10.
 set icon32:style:width to 30.
 set icon32:style:height to 30.
-set icon32:style:bg to "starship_img/starship_signal_grey".
+set icon32:style:bg to "starship/img/starship_signal_grey".
 local message32 is msgrow3:addlabel("NO COM").
 set message32:style:wordwrap to false.
 set message32:style:margin:left to 8.
@@ -1742,7 +1742,7 @@ set icon32:tooltip to "COM1 (signal with KSC) / DLK (Downlink) or TLM (Telemetry
 
 
 local settingsstackhlayout is settingsstack:addhlayout().
-set settingsstackhlayout:style:bg to "starship_img/starship_main_square_bg".
+set settingsstackhlayout:style:bg to "starship/img/starship_main_square_bg".
 local settingsstackvlayout1 is settingsstackhlayout:addvlayout().
 set settingsstackvlayout1:style:vstretch to 1.
 set settingsstackvlayout1:style:margin:h to 0.
@@ -1765,12 +1765,12 @@ local setting2 is settingsstackvlayout1:addcheckbox("<b>  Show Tooltips</b>").
 set setting2:style:margin:left to 10.
 set setting2:style:margin:top to 7.
 set setting2:style:fontsize to 18.
-set setting2:style:bg to "starship_img/starship_toggle_off".
-set setting2:style:on:bg to "starship_img/starship_toggle_on".
-set setting2:style:hover:bg to "starship_img/starship_toggle_hover".
-set setting2:style:hover_on:bg to "starship_img/starship_toggle_hover".
-set setting2:style:active:bg to "starship_img/starship_toggle_off".
-set setting2:style:active_on:bg to "starship_img/starship_toggle_on".
+set setting2:style:bg to "starship/img/starship_toggle_off".
+set setting2:style:on:bg to "starship/img/starship_toggle_on".
+set setting2:style:hover:bg to "starship/img/starship_toggle_hover".
+set setting2:style:hover_on:bg to "starship/img/starship_toggle_hover".
+set setting2:style:active:bg to "starship/img/starship_toggle_off".
+set setting2:style:active_on:bg to "starship/img/starship_toggle_on".
 set setting2:style:width to 225.
 set setting2:style:height to 29.
 set setting2:style:overflow:right to -197.
@@ -1784,15 +1784,15 @@ set TargetLZPicker:style:fontsize to 16.
 set TargetLZPicker:style:width to 175.
 set TargetLZPicker:style:border:v to 10.
 set TargetLZPicker:style:border:h to 10.
-set TargetLZPicker:style:bg to "starship_img/starship_background".
-set TargetLZPicker:style:normal:bg to "starship_img/starship_background".
-set TargetLZPicker:style:on:bg to "starship_img/starship_background_light".
-set TargetLZPicker:style:hover:bg to "starship_img/starship_background_light".
-set TargetLZPicker:style:hover_on:bg to "starship_img/starship_background_light".
-set TargetLZPicker:style:active:bg to "starship_img/starship_background_light".
-set TargetLZPicker:style:active_on:bg to "starship_img/starship_background_light".
-set TargetLZPicker:style:focused:bg to "starship_img/starship_background_light".
-set TargetLZPicker:style:focused_on:bg to "starship_img/starship_background_light".
+set TargetLZPicker:style:bg to "starship/img/starship_background".
+set TargetLZPicker:style:normal:bg to "starship/img/starship_background".
+set TargetLZPicker:style:on:bg to "starship/img/starship_background_light".
+set TargetLZPicker:style:hover:bg to "starship/img/starship_background_light".
+set TargetLZPicker:style:hover_on:bg to "starship/img/starship_background_light".
+set TargetLZPicker:style:active:bg to "starship/img/starship_background_light".
+set TargetLZPicker:style:active_on:bg to "starship/img/starship_background_light".
+set TargetLZPicker:style:focused:bg to "starship/img/starship_background_light".
+set TargetLZPicker:style:focused_on:bg to "starship/img/starship_background_light".
 if RSS or KSRSS {
     set TargetLZPicker:maxvisible to 6.
     set TargetLZPicker:options to list("<color=grey><b>Select existing LZ</b></color>", "<b><color=white>Current Impact</color></b>", "<b><color=white>Launch Site</color></b>", "<b><color=white>Off-Shore</color></b>", "<b><color=white>Off-Shore Boca Chica</color></b>").
@@ -1814,7 +1814,7 @@ set setting3:style:width to 175.
 local settingscheckboxes is settingsstackvlayout3:addvbox().
 set settingscheckboxes:style:vstretch to 1.
 set settingscheckboxes:style:margin:right to 0.
-set settingscheckboxes:style:bg to "starship_img/starship_main_square_bg".
+set settingscheckboxes:style:bg to "starship/img/starship_main_square_bg".
 local quicksetting1 is settingscheckboxes:addcheckbox("<b>Auto-Stack</b>").
 set quicksetting1:style:margin:top to 12.
 set quicksetting1:style:margin:left to 10.
@@ -2157,7 +2157,7 @@ set quicksetting4:ontoggle to {
 }.
 
 local cargostackhlayout to cargostack:addhlayout().
-set cargostackhlayout:style:bg to "starship_img/starship_main_square_bg".
+set cargostackhlayout:style:bg to "starship/img/starship_main_square_bg".
 local cargostackvlayout1 is cargostackhlayout:addvlayout().
 local cargostackvlayout2 is cargostackhlayout:addvlayout().
 local cargostackvlayout3 is cargostackhlayout:addvlayout().
@@ -2186,7 +2186,7 @@ local cargoimage is cargostackvlayout4:addlabel().
 set cargoimage:style:width to 80.
 set cargoimage:style:height to 100.
 set cargoimage:style:margin:top to 7.
-set cargoimage:style:bg to "starship_img/starship_cargobay_closed".
+set cargoimage:style:bg to "starship/img/starship_cargobay_closed".
 set cargoimage:tooltip to "Visual Representation of current hatch status".
 local cargo1label2 is cargostackvlayout5:addlabel("<b>Cargo:</b>").
 set cargo1label2:style:width to 100.
@@ -2246,7 +2246,7 @@ set cargo3label2:tooltip to "index units define the Center of Gravity of the Shi
 local cargocheckboxes is cargostackvlayout6:addvbox().
 set cargocheckboxes:style:margin:right to 0.
 set cargocheckboxes:style:vstretch to 1.
-set cargocheckboxes:style:bg to "starship_img/starship_main_square_bg".
+set cargocheckboxes:style:bg to "starship/img/starship_main_square_bg".
 local quickcargo1 is cargocheckboxes:addcheckbox("<b>Dome Light</b>").
 set quickcargo1:style:margin:top to 12.
 set quickcargo1:style:margin:left to 10.
@@ -2350,7 +2350,7 @@ set cargo1button:onclick to {
 
 
 local attitudestackhlayout to attitudestack:addhlayout().
-set attitudestackhlayout:style:bg to "starship_img/starship_main_square_bg".
+set attitudestackhlayout:style:bg to "starship/img/starship_main_square_bg".
 local attitudestackvlayout1 is attitudestackhlayout:addvlayout().
 set attitudestackvlayout1:style:vstretch to 1.
 local attitudestackvlayout2 is attitudestackhlayout:addvlayout().
@@ -2381,7 +2381,7 @@ set attitude2label:style:textcolor to grey.
 set attitude2label:tooltip to "Current AoA. Trk/X-Track Error shown when low enough".
 set attitude2label:style:wordwrap to false.
 set attitude2label:style:width to 200.
-set attitude2label:style:bg to "starship_img/attitude_page_background".
+set attitude2label:style:bg to "starship/img/attitude_page_background".
 set attitude2label:style:overflow:left to -155.
 set attitude2label:style:overflow:right to 25.
 set attitude2label:style:overflow:top to -5.
@@ -2419,7 +2419,7 @@ set attitude3down:style:fontsize to 20.
 local attituderadiobuttons is attitudestackvlayout5:addvbox().
 set attituderadiobuttons:style:margin:right to 0.
 set attituderadiobuttons:style:vstretch to 1.
-set attituderadiobuttons:style:bg to "starship_img/starship_main_square_bg".
+set attituderadiobuttons:style:bg to "starship/img/starship_main_square_bg".
 local quickattitude1 is attituderadiobuttons:addradiobutton("<b>Off</b>").
 set quickattitude1:pressed to 1.
 set quickattitude1:style:margin:top to 12.
@@ -2511,7 +2511,7 @@ set quickattitude1:onclick to {
     set attitude2label:text to "<b><size=19>AoA: -</size></b>".
     set attitude2label:style:align to "CENTER".
     set attitude2label:style:textcolor to grey.
-    set attitude2label:style:bg to "starship_img/attitude_page_background".
+    set attitude2label:style:bg to "starship/img/attitude_page_background".
     if defined Nose {
         Nose:getmodule("ModuleRCSFX"):SetField("thrust limiter", 75).
     }
@@ -2539,12 +2539,12 @@ set quickattitude2:onclick to {
                 set quickattitude1:pressed to true.
             }
             else {
-                set attitudebutton:style:bg to "starship_img/starship_attitude_running".
-                set attitudebutton:style:on:bg to "starship_img/starship_attitude_running_on".
-                set attitudebutton:style:hover:bg to "starship_img/starship_attitude_running_hover".
-                set attitudebutton:style:hover_on:bg to "starship_img/starship_attitude_running_on".
-                set attitudebutton:style:active:bg to "starship_img/starship_attitude_running_hover".
-                set attitudebutton:style:active_on:bg to "starship_img/starship_attitude_running_hover".
+                set attitudebutton:style:bg to "starship/img/starship_attitude_running".
+                set attitudebutton:style:on:bg to "starship/img/starship_attitude_running_on".
+                set attitudebutton:style:hover:bg to "starship/img/starship_attitude_running_hover".
+                set attitudebutton:style:hover_on:bg to "starship/img/starship_attitude_running_on".
+                set attitudebutton:style:active:bg to "starship/img/starship_attitude_running_hover".
+                set attitudebutton:style:active_on:bg to "starship/img/starship_attitude_running_hover".
                 SetPlanetData().
                 set addons:tr:descentmodes to list(true, true, true, true).
                 set addons:tr:descentgrades to list(false, false, false, false).
@@ -2573,12 +2573,12 @@ set quickattitude2:onclick to {
                     ReEntryAndLand().
                 }
                 set quickattitude2:text to "<b>ATT Control</b>".
-                set attitudebutton:style:bg to "starship_img/starship_attitude".
-                set attitudebutton:style:on:bg to "starship_img/starship_attitude_on".
-                set attitudebutton:style:hover:bg to "starship_img/starship_attitude_hover".
-                set attitudebutton:style:hover_on:bg to "starship_img/starship_attitude_on".
-                set attitudebutton:style:active:bg to "starship_img/starship_attitude_hover".
-                set attitudebutton:style:active_on:bg to "starship_img/starship_attitude_hover".
+                set attitudebutton:style:bg to "starship/img/starship_attitude".
+                set attitudebutton:style:on:bg to "starship/img/starship_attitude_on".
+                set attitudebutton:style:hover:bg to "starship/img/starship_attitude_hover".
+                set attitudebutton:style:hover_on:bg to "starship/img/starship_attitude_on".
+                set attitudebutton:style:active:bg to "starship/img/starship_attitude_hover".
+                set attitudebutton:style:active_on:bg to "starship/img/starship_attitude_hover".
                 LogToFile("Attitude Control Cancelled").
             }
             set AttitudeIsRunning to false.
@@ -2630,7 +2630,7 @@ function AttitudeData {
     if RadarAlt > 35000 {
         set attitude2label:style:align to "CENTER".
         set attitude2label:text to "<b><size=19><color=magenta>AoA: " + round(vang(ship:facing:forevector, velocity:surface), 1) + "°</color></size></b>".
-        set attitude2label:style:bg to "starship_img/attitude_page_background".
+        set attitude2label:style:bg to "starship/img/attitude_page_background".
     }
     else {
         set attitude2label:style:bg to "".
@@ -2692,7 +2692,7 @@ set attitude3button:onclick to {
 
 
 local statusstackhlayout to statusstack:addhlayout().
-set statusstackhlayout:style:bg to "starship_img/starship_main_square_bg".
+set statusstackhlayout:style:bg to "starship/img/starship_main_square_bg".
 local statusstackvlayout1 is statusstackhlayout:addvlayout().
 set statusstackvlayout1:style:vstretch to 1.
 local statusstackvlayout2 is statusstackhlayout:addvlayout().
@@ -2750,7 +2750,7 @@ set status2label1:style:wordwrap to false.
 set status2label1:style:fontsize to 12.
 set status2label1:style:align to "LEFT".
 local status2label2 is statusstackvlayout2:addlabel().
-set status2label2:style:bg to "starship_img/starship_symbol".
+set status2label2:style:bg to "starship/img/starship_symbol".
 set status2label2:style:margin:top to 3.
 set status2label2:style:width to 50.
 set status2label2:style:height to 50.
@@ -2772,7 +2772,7 @@ set status2label4:style:align to "LEFT".
 set status2label4:style:margin:left to 20.
 set status2label4:style:wordwrap to false.
 set status2label4:style:width to 110.
-set status2label4:style:bg to "starship_img/starship_background_white".
+set status2label4:style:bg to "starship/img/starship_background_white".
 set status2label4:style:border:h to 10.
 set status2label4:style:border:v to 10.
 set status2label4:style:overflow:left to -135.
@@ -2785,7 +2785,7 @@ set status2label5:style:fontsize to 16.
 set status2label5:style:align to "CENTER".
 set status2label5:style:wordwrap to false.
 set status2label5:style:width to 105.
-set status2label5:style:bg to "starship_img/starship_background_dark_opacity0".
+set status2label5:style:bg to "starship/img/starship_background_dark_opacity0".
 set status2label5:style:border:h to 10.
 set status2label5:style:border:v to 10.
 set status2label5:tooltip to "% Methane Fuel Remaining".
@@ -2809,7 +2809,7 @@ set status3label4:style:align to "LEFT".
 set status3label4:style:margin:left to 20.
 set status3label4:style:wordwrap to false.
 set status3label4:style:width to 110.
-set status3label4:style:bg to "starship_img/starship_background_white".
+set status3label4:style:bg to "starship/img/starship_background_white".
 set status3label4:style:border:h to 10.
 set status3label4:style:border:v to 10.
 set status3label4:style:overflow:left to -135.
@@ -2822,7 +2822,7 @@ set status3label5:style:fontsize to 16.
 set status3label5:style:align to "CENTER".
 set status3label5:style:wordwrap to false.
 set status3label5:style:width to 105.
-set status3label5:style:bg to "starship_img/starship_background_dark_opacity0".
+set status3label5:style:bg to "starship/img/starship_background_dark_opacity0".
 set status3label5:style:border:h to 10.
 set status3label5:style:border:v to 10.
 set status3label5:tooltip to "% Liquid Oxygen Fuel Remaining".
@@ -2847,7 +2847,7 @@ set status4label5:tooltip to "Vertical Speed in m/s".
 local statuscheckboxes is statusstackvlayout6:addvbox().
 set statuscheckboxes:style:margin:right to 0.
 set statuscheckboxes:style:vstretch to 1.
-set statuscheckboxes:style:bg to "starship_img/starship_main_square_bg".
+set statuscheckboxes:style:bg to "starship/img/starship_main_square_bg".
 local quickstatus1 is statuscheckboxes:addcheckbox("<b>Flaps</b>").
 set quickstatus1:style:margin:top to 12.
 set quickstatus1:style:margin:left to 10.
@@ -2938,7 +2938,7 @@ set quickstatus3:ontoggle to {
 
 
 local enginestackhlayout to enginestack:addhlayout().
-set enginestackhlayout:style:bg to "starship_img/starship_main_square_bg".
+set enginestackhlayout:style:bg to "starship/img/starship_main_square_bg".
 local enginestackvlayout1 is enginestackhlayout:addvlayout().
 set enginestackvlayout1:style:vstretch to 1.
 local enginestackvlayout2 is enginestackhlayout:addvlayout().
@@ -2984,13 +2984,13 @@ set engine2label1:style:width to 100.
 set engine2label1:style:fontsize to 16.
 set engine2label1:style:wordwrap to false.
 set engine2label1:style:align to "CENTER".
-set engine2label1:style:bg to "starship_img/starship_background_white".
+set engine2label1:style:bg to "starship/img/starship_background_white".
 set engine2label1:style:border:h to 10.
 set engine2label1:style:border:v to 10.
 set engine2label1:style:overflow:top to -1.
 local engine2label2 is enginestackvlayout2:addlabel().
 set engine2label2:style:margin:top to 8.
-set engine2label2:style:bg to "starship_img/starship_background_dark_opacity0".
+set engine2label2:style:bg to "starship/img/starship_background_dark_opacity0".
 set engine2label2:style:border:h to 10.
 set engine2label2:style:width to 40.
 set engine2label2:style:border:v to 10.
@@ -2998,7 +2998,7 @@ set engine2label2:style:overflow:left to 110.
 set engine2label2:style:overflow:right to -50.
 set engine2label2:style:overflow:bottom to 0.
 local engine2label3 is enginestackvlayout3:addlabel().
-set engine2label3:style:bg to "starship_img/starship_9engine_none_active".
+set engine2label3:style:bg to "starship/img/starship_9engine_none_active".
 set engine2label3:style:wordwrap to false.
 set engine2label3:style:width to 70.
 set engine2label3:style:height to 48.
@@ -3014,7 +3014,7 @@ set engine2label4:style:margin:top to 8.
 set engine2label4:style:margin:left to 20.
 set engine2label4:style:align to "CENTER".
 set engine2label4:style:width to 40.
-set engine2label4:style:bg to "starship_img/starship_background_white".
+set engine2label4:style:bg to "starship/img/starship_background_white".
 set engine2label4:style:border:h to 10.
 set engine2label4:style:border:v to 10.
 set engine2label4:style:overflow:left to -50.
@@ -3027,7 +3027,7 @@ set engine2label5:style:width to 100.
 set engine2label5:style:fontsize to 16.
 set engine2label5:style:wordwrap to false.
 set engine2label5:style:align to "CENTER".
-set engine2label5:style:bg to "starship_img/starship_background_dark_opacity0".
+set engine2label5:style:bg to "starship/img/starship_background_dark_opacity0".
 set engine2label5:style:border:h to 10.
 set engine2label5:style:border:v to 10.
 set engine2label5:style:overflow:bottom to 1.
@@ -3066,7 +3066,7 @@ set engine3label5:tooltip to "Thrust Vector Angle in the yaw axis".
 local enginecheckboxes is enginestackvlayout6:addvbox().
 set enginecheckboxes:style:margin:right to 0.
 set enginecheckboxes:style:vstretch to 1.
-set enginecheckboxes:style:bg to "starship_img/starship_main_square_bg".
+set enginecheckboxes:style:bg to "starship/img/starship_main_square_bg".
 local quickengine1 is enginecheckboxes:addcheckbox("<b>OFF</b>").
 set quickengine1:exclusive to true.
 set quickengine1:style:margin:top to 12.
@@ -3165,7 +3165,7 @@ set quickengine3:ontoggle to {
 }.
 
 local orbitstackhlayout to orbitstack:addhlayout().
-set orbitstackhlayout:style:bg to "starship_img/starship_main_square_bg".
+set orbitstackhlayout:style:bg to "starship/img/starship_main_square_bg".
 local orbitstackvlayout1 is orbitstackhlayout:addvlayout().
 set orbitstackvlayout1:style:vstretch to true.
 local orbitstackvlayout2 is orbitstackhlayout:addvlayout().
@@ -3256,7 +3256,7 @@ set orbit3label3:tooltip to "Navigational Capability: GPS (Satellite), IRS (Iner
 
 
 local crewstackhlayout to crewstack:addhlayout().
-set crewstackhlayout:style:bg to "starship_img/starship_main_square_bg".
+set crewstackhlayout:style:bg to "starship/img/starship_main_square_bg".
 local crewstackvlayout1 is crewstackhlayout:addvlayout().
 set crewstackvlayout1:style:vstretch to true.
 local crewstackvlayout2 is crewstackhlayout:addvlayout().
@@ -3619,7 +3619,7 @@ local crewlabel1 is crewstackvlayout5:addlabel("<b>ECLSS</b>").
 set crewlabel1:style:fontsize to 18.
 set crewlabel1:style:margin:top to 15.
 set crewlabel1:style:width to 60.
-set crewlabel1:style:bg to "starship_img/starship_background_dark".
+set crewlabel1:style:bg to "starship/img/starship_background_dark".
 set crewlabel1:style:overflow:left to 10.
 set crewlabel1:style:overflow:top to 5.
 set crewlabel1:style:overflow:right to 126.
@@ -3647,7 +3647,7 @@ set crewlabel4:style:wordwrap to false.
 set crewlabel4:style:margin:top to 15.
 set crewlabel4:style:overflow:left to 30.
 set crewlabel4:style:overflow:right to -70.
-set crewlabel4:style:bg to "starship_img/eclss".
+set crewlabel4:style:bg to "starship/img/eclss".
 set crewlabel4:tooltip to "All Environmental Control Systems functioning properly".
 local crewlabel5 is crewstackvlayout6:addlabel("<b>AQM:  <color=green>OK</color></b>").
 set crewlabel5:style:fontsize to 13.
@@ -3664,7 +3664,7 @@ set crewlabel6:style:overflow:right to -5.
 set crewlabel6:tooltip to "Circulation Fan running".
 
 local towerstackhlayout is towerstack:addhlayout().
-set towerstackhlayout:style:bg to "starship_img/starship_main_square_bg".
+set towerstackhlayout:style:bg to "starship/img/starship_main_square_bg".
 local towerstackvlayout1 is towerstackhlayout:addvlayout().
 local towerstackvlayout2 is towerstackhlayout:addvlayout().
 local towerstackvlayout3 is towerstackhlayout:addvlayout().
@@ -3674,7 +3674,7 @@ local towerstackvlayout6 is towerstackhlayout:addvlayout().
 local towerstackhlayout2 is towerstackhlayout:addhlayout().
 set towerstackhlayout2:style:margin:right to 0.
 set towerstackhlayout2:style:vstretch to 1.
-set towerstackhlayout2:style:bg to "starship_img/starship_main_square_bg".
+set towerstackhlayout2:style:bg to "starship/img/starship_main_square_bg".
 local towerstackvlayout7 is towerstackhlayout2:addvlayout().
 local towerstackvlayout8 is towerstackhlayout2:addvlayout().
 local towerstackvlayout9 is towerstackhlayout2:addvlayout().
@@ -3830,7 +3830,7 @@ set tower7label4:style:fontsize to 16.
 set tower7label4:style:align to "LEFT".
 set tower7label4:style:width to 45.
 set tower7label4:tooltip to "Additional Orbital Launch Mount Controls".
-set tower7label4:style:bg to "starship_img/tower_page_background".
+set tower7label4:style:bg to "starship/img/tower_page_background".
 set tower7label4:style:overflow:top to 35.
 set tower7label4:style:overflow:bottom to 3.
 set tower7label4:style:overflow:right to 110.
@@ -4417,8 +4417,8 @@ set launchbutton:ontoggle to {
         ShowButtons(0).
         Droppriority().
         set landlabel:style:textcolor to grey.
-        set landlabel:style:bg to "starship_img/starship_background".
-        set textbox:style:bg to "starship_img/starship_main_square_bg".
+        set landlabel:style:bg to "starship/img/starship_background".
+        set textbox:style:bg to "starship/img/starship_main_square_bg".
         set tgtspeed to ship:body:radius * sqrt(Planet1G / (ship:body:radius + TargetAp)).
         if click {
             if ship:body:atm:exists and Boosterconnected {
@@ -4458,7 +4458,7 @@ set launchbutton:ontoggle to {
                         set message2:text to "".
                         set message3:text to "".
                         set message1:style:textcolor to yellow.
-                        set textbox:style:bg to "starship_img/starship_main_square_bg".
+                        set textbox:style:bg to "starship/img/starship_main_square_bg".
                         wait 3.
                         ClearInterfaceAndSteering().
                         set PreLaunchStuffDone to true.
@@ -4470,7 +4470,7 @@ set launchbutton:ontoggle to {
                         set message2:text to "<b>Select Booster 9 Variant..</b>".
                         set message3:text to "".
                         set message1:style:textcolor to yellow.
-                        set textbox:style:bg to "starship_img/starship_main_square_bg".
+                        set textbox:style:bg to "starship/img/starship_main_square_bg".
                         wait 3.
                         ClearInterfaceAndSteering().
                         set PreLaunchStuffDone to true.
@@ -4482,7 +4482,7 @@ set launchbutton:ontoggle to {
                         set message2:text to "".
                         set message3:text to "".
                         set message1:style:textcolor to yellow.
-                        set textbox:style:bg to "starship_img/starship_main_square_bg".
+                        set textbox:style:bg to "starship/img/starship_main_square_bg".
                         wait 3.
                         ClearInterfaceAndSteering().
                         return.
@@ -4658,7 +4658,7 @@ set launchbutton:ontoggle to {
                                         set message1:style:textcolor to yellow.
                                         set message2:style:textcolor to yellow.
                                         set message3:style:textcolor to yellow.
-                                        set textbox:style:bg to "starship_img/starship_main_square_bg".
+                                        set textbox:style:bg to "starship/img/starship_main_square_bg".
                                         InhibitButtons(0, 1, 1).
                                         wait 3.
                                         ClearInterfaceAndSteering().
@@ -4708,7 +4708,7 @@ set launchbutton:ontoggle to {
                                     set message1:style:textcolor to yellow.
                                     set message2:style:textcolor to yellow.
                                     set message3:style:textcolor to yellow.
-                                    set textbox:style:bg to "starship_img/starship_main_square_bg".
+                                    set textbox:style:bg to "starship/img/starship_main_square_bg".
                                     InhibitButtons(0, 1, 1).
                                     wait 3.
                                     ClearInterfaceAndSteering().
@@ -4776,7 +4776,7 @@ set launchbutton:ontoggle to {
                         set message1:style:textcolor to yellow.
                         set message2:style:textcolor to yellow.
                         set message3:style:textcolor to yellow.
-                        set textbox:style:bg to "starship_img/starship_main_square_bg".
+                        set textbox:style:bg to "starship/img/starship_main_square_bg".
                         wait 3.
                         ClearInterfaceAndSteering().
                     }
@@ -4794,7 +4794,7 @@ set launchbutton:ontoggle to {
                     set message1:style:textcolor to yellow.
                     set message2:style:textcolor to yellow.
                     set message3:style:textcolor to yellow.
-                    set textbox:style:bg to "starship_img/starship_main_square_bg".
+                    set textbox:style:bg to "starship/img/starship_main_square_bg".
                     wait 3.
                     ClearInterfaceAndSteering().
                 }
@@ -4816,7 +4816,7 @@ set launchbutton:ontoggle to {
                 set message1:style:textcolor to yellow.
                 set message2:style:textcolor to yellow.
                 set message3:style:textcolor to yellow.
-                set textbox:style:bg to "starship_img/starship_main_square_bg".
+                set textbox:style:bg to "starship/img/starship_main_square_bg".
                 wait 3.
                 ClearInterfaceAndSteering().
             }
@@ -4835,7 +4835,7 @@ set landbutton:ontoggle to {
         set config:ipu to 2000.
         if ShipIsDocked {
             ShowHomePage().
-            set textbox:style:bg to "starship_img/starship_main_square_bg".
+            set textbox:style:bg to "starship/img/starship_main_square_bg".
             set message1:text to "<b><color=yellow>Ship is still docked!</color></b>".
             set message2:text to "".
             set message3:text to "".
@@ -4851,7 +4851,7 @@ set landbutton:ontoggle to {
         set message1:style:textcolor to white.
         set message2:style:textcolor to white.
         set message3:style:textcolor to white.
-        set textbox:style:bg to "starship_img/starship_main_square_bg".
+        set textbox:style:bg to "starship/img/starship_main_square_bg".
         if click {
             if ship:body:atm:exists {
                 ShowHomePage().
@@ -4859,7 +4859,7 @@ set landbutton:ontoggle to {
                 SetPlanetData().
                 if CargoMass > MaxReEntryCargoThickAtmo and CargoCG < MaxIU and ship:body:atm:sealevelpressure > 0.5 or CargoMass > MaxReEntryCargoThinAtmo and ship:body:atm:sealevelpressure < 0.5 {
                     ShowHomePage().
-                    set textbox:style:bg to "starship_img/starship_main_square_bg".
+                    set textbox:style:bg to "starship/img/starship_main_square_bg".
                     LogToFile("De-Orbit cancelled due to Cargo Overload").
                     set message1:text to "<b>Error: Too much Cargo onboard!</b>".
                     set message2:text to "<b>Current Cargo Mass: </b><color=yellow>" + round(CargoMass) + " kg</color>".
@@ -4875,7 +4875,7 @@ set landbutton:ontoggle to {
                 }
                 else if CargoCG > MaxIU and CargoMass < MaxReEntryCargoThickAtmo and ship:body:atm:sealevelpressure > 0.5 {
                     ShowHomePage().
-                    set textbox:style:bg to "starship_img/starship_main_square_bg".
+                    set textbox:style:bg to "starship/img/starship_main_square_bg".
                     LogToFile("De-Orbit cancelled due to Cargo Center of Gravity").
                     set message1:text to "<b>Error: Center of Gravity too far forward!</b>".
                     set message2:text to "<b>Current Cargo CoG: </b><color=yellow>" + round(CargoCG) + " index units</color>".
@@ -4886,7 +4886,7 @@ set landbutton:ontoggle to {
                 }
                 else if CargoCG > MaxIU and CargoMass > MaxReEntryCargoThickAtmo and ship:body:atm:sealevelpressure > 0.5 {
                     ShowHomePage().
-                    set textbox:style:bg to "starship_img/starship_main_square_bg".
+                    set textbox:style:bg to "starship/img/starship_main_square_bg".
                     LogToFile("De-Orbit cancelled due to Cargo Overload").
                     set message1:text to "<b>Error: Too much Cargo onboard!</b>".
                     set message2:text to "<b>Current Cargo: </b><color=yellow>" + round(CargoMass) + " kg & " + round(CargoCG) + " index units</color>".
@@ -4897,7 +4897,7 @@ set landbutton:ontoggle to {
                 }
                 else if CargoCG > 5 * MaxIU and CargoMass < MaxReEntryCargoThinAtmo and ship:body:atm:sealevelpressure < 0.5 {
                     ShowHomePage().
-                    set textbox:style:bg to "starship_img/starship_main_square_bg".
+                    set textbox:style:bg to "starship/img/starship_main_square_bg".
                     LogToFile("De-Orbit cancelled due to Cargo Center of Gravity").
                     set message1:text to "<b>Error: Center of Gravity too far forward!</b>".
                     set message2:text to "<b>Current Cargo CoG: </b><color=yellow>" + round(CargoCG) + " index units</color>".
@@ -4908,7 +4908,7 @@ set landbutton:ontoggle to {
                 }
                 else if CargoCG > 5 * MaxIU and CargoMass > MaxReEntryCargoThinAtmo and ship:body:atm:sealevelpressure < 0.5 {
                     ShowHomePage().
-                    set textbox:style:bg to "starship_img/starship_main_square_bg".
+                    set textbox:style:bg to "starship/img/starship_main_square_bg".
                     LogToFile("De-Orbit cancelled due to Cargo Overload").
                     set message1:text to "<b>Error: Too much Cargo onboard!</b>".
                     set message2:text to "<b>Current Cargo: </b><color=yellow>" + round(CargoMass) + " kg & " + round(CargoCG) + " index units</color>".
@@ -4919,7 +4919,7 @@ set landbutton:ontoggle to {
                 }
                 else if cargo1text:text = "Open" {
                     ShowHomePage().
-                    set textbox:style:bg to "starship_img/starship_main_square_bg".
+                    set textbox:style:bg to "starship/img/starship_main_square_bg".
                     LogToFile("De-Orbit cancelled due to orbit requirements not fulfilled").
                     set message1:text to "<b>Error: Cargo Door still open!</b>".
                     set message2:text to "<b>Please close the Cargo Door and try again.</b>".
@@ -4934,7 +4934,7 @@ set landbutton:ontoggle to {
 
                     set landlabel:style:textcolor to green.
                     set launchlabel:style:textcolor to grey.
-                    set launchlabel:style:bg to "starship_img/starship_background".
+                    set launchlabel:style:bg to "starship/img/starship_background".
                     set runningprogram to "Input".
                     if quickattitude2:pressed {
                         set quickattitude1:pressed to true.
@@ -5020,7 +5020,7 @@ set landbutton:ontoggle to {
                             set message2:text to "<b>Please perform De-Orbit Burn manually!</b>".
                             set message2:style:textcolor to yellow.
                             set message3:text to "<b>Tip: </b>use Trajectories..".
-                            set textbox:style:bg to "starship_img/starship_main_square_bg".
+                            set textbox:style:bg to "starship/img/starship_main_square_bg".
                             wait 3.
                             ClearInterfaceAndSteering().
                             return.
@@ -5111,7 +5111,7 @@ set landbutton:ontoggle to {
                                     set message2:text to "<b>Min. Fuel: </b>" + round(MinFuel / 1000, 1) + "t  (<b>FOB: </b>" + round((LFShip * FuelUnitsToKg) / 1000, 1) + "t)".
                                     set message2:style:textcolor to yellow.
                                     set message3:text to "".
-                                    set textbox:style:bg to "starship_img/starship_main_square_bg".
+                                    set textbox:style:bg to "starship/img/starship_main_square_bg".
                                     wait 3.
                                     ClearInterfaceAndSteering().
                                     return.
@@ -5259,7 +5259,7 @@ set landbutton:ontoggle to {
                                     set message2:text to "<b>Try again later..</b>".
                                     set message2:style:textcolor to yellow.
                                     set message3:text to "".
-                                    set textbox:style:bg to "starship_img/starship_main_square_bg".
+                                    set textbox:style:bg to "starship/img/starship_main_square_bg".
                                     wait 3.
                                     ClearInterfaceAndSteering().
                                     return.
@@ -5272,7 +5272,7 @@ set landbutton:ontoggle to {
                                     set message2:text to "<b>Try again later..</b>".
                                     set message2:style:textcolor to yellow.
                                     set message3:text to "".
-                                    set textbox:style:bg to "starship_img/starship_main_square_bg".
+                                    set textbox:style:bg to "starship/img/starship_main_square_bg".
                                     wait 3.
                                     ClearInterfaceAndSteering().
                                     return.
@@ -5286,7 +5286,7 @@ set landbutton:ontoggle to {
                                         set message2:text to "<b>De-orbit manually or try again..</b>".
                                         set message2:style:textcolor to yellow.
                                         set message3:text to "".
-                                        set textbox:style:bg to "starship_img/starship_main_square_bg".
+                                        set textbox:style:bg to "starship/img/starship_main_square_bg".
                                         wait 3.
                                         ClearInterfaceAndSteering().
                                         return.
@@ -5338,7 +5338,7 @@ set landbutton:ontoggle to {
                     set message2:text to "<b>Min. Fuel: </b>" + round(MinFuel / 1000, 1) + "t  (<b>FOB: </b>" + round((LFShip * FuelUnitsToKg) / 1000, 1) + "t)".
                     set message2:style:textcolor to yellow.
                     set message3:text to "".
-                    set textbox:style:bg to "starship_img/starship_main_square_bg".
+                    set textbox:style:bg to "starship/img/starship_main_square_bg".
                     wait 3.
                     ClearInterfaceAndSteering().
                     return.
@@ -5427,7 +5427,7 @@ set landbutton:ontoggle to {
                 else if LFShip * FuelUnitsToKg < MaxFuel {
                     set landlabel:style:textcolor to green.
                     set launchlabel:style:textcolor to grey.
-                    set launchlabel:style:bg to "starship_img/starship_background".
+                    set launchlabel:style:bg to "starship/img/starship_background".
                     set runningprogram to "Input".
                     if quickattitude2:pressed {
                         set quickattitude1:pressed to true.
@@ -5559,7 +5559,7 @@ set landbutton:ontoggle to {
                                 set message2:text to "<b>Please De-orbit manually..</b>".
                                 set message2:style:textcolor to yellow.
                                 set message3:text to "".
-                                set textbox:style:bg to "starship_img/starship_main_square_bg".
+                                set textbox:style:bg to "starship/img/starship_main_square_bg".
                                 wait 3.
                                 ClearInterfaceAndSteering().
                                 return.
@@ -5579,7 +5579,7 @@ set landbutton:ontoggle to {
                                 set message1:style:textcolor to yellow.
                                 set message2:text to "<b>Try again later..</b>".
                                 set message2:style:textcolor to yellow.
-                                set textbox:style:bg to "starship_img/starship_main_square_bg".
+                                set textbox:style:bg to "starship/img/starship_main_square_bg".
                                 wait 3.
                                 ClearInterfaceAndSteering().
                                 return.
@@ -5600,7 +5600,7 @@ set landbutton:ontoggle to {
                 set message1:style:textcolor to yellow.
                 set message2:text to "<b>This program only works on planets with atmo..</b>".
                 set message2:style:textcolor to yellow.
-                set textbox:style:bg to "starship_img/starship_main_square_bg".
+                set textbox:style:bg to "starship/img/starship_main_square_bg".
                 set message3:text to "".
                 wait 3.
                 ClearInterfaceAndSteering().
@@ -5777,7 +5777,7 @@ if addons:tr:available and not startup {
         set message1:style:textcolor to red.
         set message2:style:textcolor to yellow.
         set message3:style:textcolor to grey.
-        set textbox:style:bg to "starship_img/starship_main_square_bg".
+        set textbox:style:bg to "starship/img/starship_main_square_bg".
         set runningprogram to "Self-Test Failed".
         updatestatusbar().
     }
@@ -5788,12 +5788,12 @@ if addons:tr:available and not startup {
     if avionics < 3 {
         set message22:text to "AVNCS " + avionics + "/3".
         set message22:style:textcolor to yellow.
-        set icon22:style:bg to "starship_img/starship_chip_yellow".
+        set icon22:style:bg to "starship/img/starship_chip_yellow".
     }
     else {
         set message22:text to "AVNCS 3/3".
         set message22:style:textcolor to white.
-        set icon22:style:bg to "starship_img/starship_chip".
+        set icon22:style:bg to "starship/img/starship_chip".
     }
     updatestatusbar().
     SteeringManager:RESETTODEFAULT().
@@ -5833,7 +5833,7 @@ else if not startup {
     set message1:style:textcolor to red.
     set message2:style:textcolor to yellow.
     set message3:style:textcolor to grey.
-    set textbox:style:bg to "starship_img/starship_main_square_bg".
+    set textbox:style:bg to "starship/img/starship_main_square_bg".
     set runningprogram to "Self-Test Failed".
     updatestatusbar().
     set startup to true.
@@ -5870,47 +5870,47 @@ function InhibitButtons {
     parameter cancelbutton.
 
     if pagebuttons {
-        set attitudebutton:style:bg to "starship_img/starship_attitude_inhibited".
-        set attitudebutton:style:on:bg to "starship_img/starship_attitude_inhibited".
-        set attitudebutton:style:hover:bg to "starship_img/starship_attitude_inhibited_hover".
-        set attitudebutton:style:hover_on:bg to "starship_img/starship_attitude_inhibited_hover".
-        set attitudebutton:style:active:bg to "starship_img/starship_attitude_inhibited_active".
-        set attitudebutton:style:active_on:bg to "starship_img/starship_attitude_inhibited_active".
-        set cargobutton:style:bg to "starship_img/starship_cargo_inhibited".
-        set cargobutton:style:on:bg to "starship_img/starship_cargo_inhibited".
-        set cargobutton:style:hover:bg to "starship_img/starship_cargo_inhibited_hover".
-        set cargobutton:style:hover_on:bg to "starship_img/starship_cargo_inhibited_hover".
-        set cargobutton:style:active:bg to "starship_img/starship_cargo_inhibited_active".
-        set cargobutton:style:active_on:bg to "starship_img/starship_cargo_inhibited_active".
-        set settingsbutton:style:bg to "starship_img/starship_settings_inhibited".
-        set settingsbutton:style:on:bg to "starship_img/starship_settings_inhibited".
-        set settingsbutton:style:hover:bg to "starship_img/starship_settings_inhibited_hover".
-        set settingsbutton:style:hover_on:bg to "starship_img/starship_settings_inhibited_hover".
-        set settingsbutton:style:active:bg to "starship_img/starship_settings_inhibited_active".
-        set settingsbutton:style:active_on:bg to "starship_img/starship_settings_inhibited_active".
+        set attitudebutton:style:bg to "starship/img/starship_attitude_inhibited".
+        set attitudebutton:style:on:bg to "starship/img/starship_attitude_inhibited".
+        set attitudebutton:style:hover:bg to "starship/img/starship_attitude_inhibited_hover".
+        set attitudebutton:style:hover_on:bg to "starship/img/starship_attitude_inhibited_hover".
+        set attitudebutton:style:active:bg to "starship/img/starship_attitude_inhibited_active".
+        set attitudebutton:style:active_on:bg to "starship/img/starship_attitude_inhibited_active".
+        set cargobutton:style:bg to "starship/img/starship_cargo_inhibited".
+        set cargobutton:style:on:bg to "starship/img/starship_cargo_inhibited".
+        set cargobutton:style:hover:bg to "starship/img/starship_cargo_inhibited_hover".
+        set cargobutton:style:hover_on:bg to "starship/img/starship_cargo_inhibited_hover".
+        set cargobutton:style:active:bg to "starship/img/starship_cargo_inhibited_active".
+        set cargobutton:style:active_on:bg to "starship/img/starship_cargo_inhibited_active".
+        set settingsbutton:style:bg to "starship/img/starship_settings_inhibited".
+        set settingsbutton:style:on:bg to "starship/img/starship_settings_inhibited".
+        set settingsbutton:style:hover:bg to "starship/img/starship_settings_inhibited_hover".
+        set settingsbutton:style:hover_on:bg to "starship/img/starship_settings_inhibited_hover".
+        set settingsbutton:style:active:bg to "starship/img/starship_settings_inhibited_active".
+        set settingsbutton:style:active_on:bg to "starship/img/starship_settings_inhibited_active".
         set attitudebutton:tooltip to "Attitude Page inhibited".
         set cargobutton:tooltip to "Cargo Page inhibited".
         set settingsbutton:tooltip to "Settings Page inhibited".
         set InhibitPages to 1.}
     if not pagebuttons {
-        set attitudebutton:style:bg to "starship_img/starship_attitude".
-        set attitudebutton:style:on:bg to "starship_img/starship_attitude_on".
-        set attitudebutton:style:hover:bg to "starship_img/starship_attitude_hover".
-        set attitudebutton:style:hover_on:bg to "starship_img/starship_attitude_on".
-        set attitudebutton:style:active:bg to "starship_img/starship_attitude_hover".
-        set attitudebutton:style:active_on:bg to "starship_img/starship_attitude_hover".
-        set cargobutton:style:bg to "starship_img/starship_cargo".
-        set cargobutton:style:on:bg to "starship_img/starship_cargo_on".
-        set cargobutton:style:hover:bg to "starship_img/starship_cargo_hover".
-        set cargobutton:style:hover_on:bg to "starship_img/starship_cargo_on".
-        set cargobutton:style:active:bg to "starship_img/starship_cargo_hover".
-        set cargobutton:style:active_on:bg to "starship_img/starship_cargo_hover".
-        set settingsbutton:style:bg to "starship_img/starship_settings".
-        set settingsbutton:style:on:bg to "starship_img/starship_settings_on".
-        set settingsbutton:style:hover:bg to "starship_img/starship_settings_hover".
-        set settingsbutton:style:hover_on:bg to "starship_img/starship_settings_on".
-        set settingsbutton:style:active:bg to "starship_img/starship_settings_hover".
-        set settingsbutton:style:active_on:bg to "starship_img/starship_settings_hover".
+        set attitudebutton:style:bg to "starship/img/starship_attitude".
+        set attitudebutton:style:on:bg to "starship/img/starship_attitude_on".
+        set attitudebutton:style:hover:bg to "starship/img/starship_attitude_hover".
+        set attitudebutton:style:hover_on:bg to "starship/img/starship_attitude_on".
+        set attitudebutton:style:active:bg to "starship/img/starship_attitude_hover".
+        set attitudebutton:style:active_on:bg to "starship/img/starship_attitude_hover".
+        set cargobutton:style:bg to "starship/img/starship_cargo".
+        set cargobutton:style:on:bg to "starship/img/starship_cargo_on".
+        set cargobutton:style:hover:bg to "starship/img/starship_cargo_hover".
+        set cargobutton:style:hover_on:bg to "starship/img/starship_cargo_on".
+        set cargobutton:style:active:bg to "starship/img/starship_cargo_hover".
+        set cargobutton:style:active_on:bg to "starship/img/starship_cargo_hover".
+        set settingsbutton:style:bg to "starship/img/starship_settings".
+        set settingsbutton:style:on:bg to "starship/img/starship_settings_on".
+        set settingsbutton:style:hover:bg to "starship/img/starship_settings_hover".
+        set settingsbutton:style:hover_on:bg to "starship/img/starship_settings_on".
+        set settingsbutton:style:active:bg to "starship/img/starship_settings_hover".
+        set settingsbutton:style:active_on:bg to "starship/img/starship_settings_hover".
         set attitudebutton:tooltip to "Manual Attitude Control Page (Landing armed @ 10km Radar Altitude)".
         set cargobutton:tooltip to "Cargo Page".
         set settingsbutton:tooltip to "Settings Page".
@@ -5918,29 +5918,29 @@ function InhibitButtons {
 
     if executebutton {
         set execute:style:textcolor to grey.
-        set execute:style:hover:bg to "starship_img/starship_background".
-        set execute:style:active:bg to "starship_img/starship_background".
+        set execute:style:hover:bg to "starship/img/starship_background".
+        set execute:style:active:bg to "starship/img/starship_background".
         set execute:style:hover:textcolor to grey.
         set execute:tooltip to "Execute inhibited".
         set InhibitExecute to 1.}
     if not executebutton {
         set execute:style:textcolor to cyan.
-        set execute:style:hover:bg to "starship_img/starship_background_light".
-        set execute:style:active:bg to "starship_img/starship_background_light".
+        set execute:style:hover:bg to "starship/img/starship_background_light".
+        set execute:style:active:bg to "starship/img/starship_background_light".
         set execute:style:hover:textcolor to white.
         set execute:tooltip to "Execute selected Maneuver".
         set InhibitExecute to 0.}
     if cancelbutton {
         set cancel:style:textcolor to grey.
-        set cancel:style:hover:bg to "starship_img/starship_background".
-        set cancel:style:active:bg to "starship_img/starship_background".
+        set cancel:style:hover:bg to "starship/img/starship_background".
+        set cancel:style:active:bg to "starship/img/starship_background".
         set cancel:style:hover:textcolor to grey.
         set cancel:tooltip to "Cancel inhibited".
         set InhibitCancel to 1.}
     if not cancelbutton {
         set cancel:style:textcolor to cyan.
-        set cancel:style:hover:bg to "starship_img/starship_background_light".
-        set cancel:style:active:bg to "starship_img/starship_background_light".
+        set cancel:style:hover:bg to "starship/img/starship_background_light".
+        set cancel:style:active:bg to "starship/img/starship_background_light".
         set cancel:style:hover:textcolor to white.
         set cancel:tooltip to "Cancel selected Maneuver".
         set InhibitCancel to 0.}
@@ -5987,7 +5987,7 @@ function Launch {
         set message2:style:textcolor to white.
         set message3:style:textcolor to white.
         set landlabel:style:textcolor to grey.
-        set textbox:style:bg to "starship_img/starship_main_square_bg".
+        set textbox:style:bg to "starship/img/starship_main_square_bg".
         HideEngineToggles(1).
         SetRadarAltitude().
         set BurnDuration to 0.
@@ -6387,7 +6387,7 @@ function Launch {
                 }
                 sendMessage(Processor(volume("OrbitalLaunchMount")), "RetractMechazillaRails").
                 set message1:style:textcolor to yellow.
-                set textbox:style:bg to "starship_img/starship_main_square_bg".
+                set textbox:style:bg to "starship/img/starship_main_square_bg".
                 wait 3.
                 if PadB {
                     if OLM:getmodulebyindex(DSSmod):hasevent("shutdown DSS") {
@@ -6470,7 +6470,7 @@ function Launch {
                 set message2:text to "<b>Please refuel (tower page) and try again..</b>".
                 set message3:text to "<b></b>".
                 set message1:style:textcolor to yellow.
-                set textbox:style:bg to "starship_img/starship_main_square_bg".
+                set textbox:style:bg to "starship/img/starship_main_square_bg".
                 HUDTEXT("Clamp Failure! Please refuel (tower page) and try again..", 10, 2, 20, red, false).
                 wait 3.
                 if PadB {
@@ -6857,7 +6857,7 @@ function Launch {
         else { HUDTEXT("Ship: Orbit achieved! Interface shutdown commanded..", 10, 2, 22, green, false). }
         wait 0.001.
         set ship:name to ("Starship " + ShipType + " Orbit").
-        set textbox:style:bg to "starship_img/starship_main_square_bg".
+        set textbox:style:bg to "starship/img/starship_main_square_bg".
         ShowHomePage().
         LogToFile("Launch Complete").
         wait 3.
@@ -7642,15 +7642,15 @@ function updatestatusbar {
         set bat to round(100 * (ship:electriccharge / ELECcap), 2).
         if bat < 25 and bat > 15 {
             set status3:style:textcolor to yellow.
-            set status3:style:bg to "starship_img/starship_battery".
+            set status3:style:bg to "starship/img/starship_battery".
         }
         if bat < 15 {
             set status3:style:textcolor to red.
-            set status3:style:bg to "starship_img/starship_battery_red".
+            set status3:style:bg to "starship/img/starship_battery_red".
         }
         else {
             set status3:style:textcolor to white.
-            set status3:style:bg to "starship_img/starship_battery".
+            set status3:style:bg to "starship/img/starship_battery".
         }
         set status3:text to (bat):tostring + "%      ".
         if tooltip:text = "" {
@@ -7678,7 +7678,7 @@ function updatestatusbar {
             set message32:style:textcolor to white.
             if time:seconds < LastMessageSentTime + 5 {}
             else {
-                set icon32:style:bg to "starship_img/starship_signal_white".
+                set icon32:style:bg to "starship/img/starship_signal_white".
             }
             if Logging {
                 set message32:text to "COM1/TLM".
@@ -7691,7 +7691,7 @@ function updatestatusbar {
             set message32:style:textcolor to yellow.
             if time:seconds < LastMessageSentTime + 5 {}
             else {
-                set icon32:style:bg to "starship_img/starship_signal_grey".
+                set icon32:style:bg to "starship/img/starship_signal_grey".
             }
             set message32:text to "NO COM/-".
         }
@@ -7699,7 +7699,7 @@ function updatestatusbar {
         if CargoMass = 0 {
             set message12:text to "0 kg".
             set message12:style:textcolor to grey.
-            set icon12:style:bg to "starship_img/starship_cargo_box_grey".
+            set icon12:style:bg to "starship/img/starship_cargo_box_grey".
         }
         else {
             if CargoMass > 100000 {
@@ -7709,33 +7709,33 @@ function updatestatusbar {
                 set message12:text to "" + round(CargoMass) + " kg".
             }
             set message12:style:textcolor to white.
-            set icon12:style:bg to "starship_img/starship_cargo_box".
+            set icon12:style:bg to "starship/img/starship_cargo_box".
         }
         cargobutton:show().
         if defined watchdog {
             if Watchdog:Mode = "READY" and avionics = 3 {
                 if not (TargetOLM = "False") and LandButtonIsRunning {
-                    set icon22:style:bg to "starship_img/starship_chip_magenta".
+                    set icon22:style:bg to "starship/img/starship_chip_magenta".
                     set message22:style:textcolor to magenta.
                     set message22:text to "OLM/CH1".
                 }
                 else {
-                    set icon22:style:bg to "starship_img/starship_chip".
+                    set icon22:style:bg to "starship/img/starship_chip".
                     set message22:style:textcolor to white.
                     set message22:text to "AVNCS 3/3".
                 }
             }
             else if avionics = 3 {
-                set icon22:style:bg to "starship_img/starship_chip_grey".
+                set icon22:style:bg to "starship/img/starship_chip_grey".
                 set message22:style:textcolor to grey.
             }
             else {
-                set icon22:style:bg to "starship_img/starship_chip_yellow".
+                set icon22:style:bg to "starship/img/starship_chip_yellow".
                 set message22:style:textcolor to yellow.
             }
         }
         else {
-            set icon22:style:bg to "starship_img/starship_chip_grey".
+            set icon22:style:bg to "starship/img/starship_chip_grey".
             set message22:style:textcolor to white.
         }
         set StatusBarIsRunning to false.
@@ -7825,14 +7825,14 @@ function updateStatus {
 
         if FLflap:getmodule("ModuleSEPControlSurface"):GetField("Deploy") = true {
             if runningprogram = "De-orbit & Landing" or runningprogram = "Final Approach" or runningprogram = "Landing" or runningprogram = "After Landing" or runningprogram = "Attitude (Landing Armed)" {
-                set status2label2:style:bg to "starship_img/starship_symbol_flaps_magenta".
+                set status2label2:style:bg to "starship/img/starship_symbol_flaps_magenta".
             }
             else {
-                set status2label2:style:bg to "starship_img/starship_symbol_flaps_cyan".
+                set status2label2:style:bg to "starship/img/starship_symbol_flaps_cyan".
             }
         }
         else {
-            set status2label2:style:bg to "starship_img/starship_symbol".
+            set status2label2:style:bg to "starship/img/starship_symbol".
         }
 
         if ship:status = "PRELAUNCH" or ship:status = "LANDED" {set status1label4:text to "<b>AoA:</b>  0°".}
@@ -7946,7 +7946,7 @@ function updateEnginePage {
             set engine2label4:style:overflow:right to 39 + round(boosterfuel).
             set engine2label5:text to "<b>" + round(boosterfuel) + "% <size=12>CH4/LOX</size></b>".
             if BoosterEngines[0]:ignition and BoosterEngines[0]:thrust > 0 {
-                set engine2label3:style:bg to "starship_img/booster_active".
+                set engine2label3:style:bg to "starship/img/booster_active".
                 set engine1label1:style:textcolor to green.
                 set engine1label2:style:textcolor to green.
                 set engine1label2:text to "ON".
@@ -7964,7 +7964,7 @@ function updateEnginePage {
                 set engine1label5:style:textcolor to green.
             }
             else if BoosterEngines[0]:ignition {
-                set engine2label3:style:bg to "starship_img/booster_ready".
+                set engine2label3:style:bg to "starship/img/booster_ready".
                 set engine1label1:style:textcolor to cyan.
                 set engine1label2:style:textcolor to cyan.
                 set engine1label2:text to "SBY".
@@ -7982,7 +7982,7 @@ function updateEnginePage {
                 set engine1label5:style:textcolor to cyan.
             }
             else {
-                set engine2label3:style:bg to "starship_img/booster_off".
+                set engine2label3:style:bg to "starship/img/booster_off".
                 set engine1label1:style:textcolor to grey.
                 set engine1label2:style:textcolor to grey.
                 set engine1label2:text to "OFF".
@@ -8012,18 +8012,18 @@ function updateEnginePage {
             if SLEngines[0]:ignition = false and VACEngines[0]:ignition = false and not (FourVacBrakingBurn) and not (TwoVacEngineLanding) {
                 if ship:control:translation:z > 0 or ship:control:pilottranslation:z > 0 {
                     if NrOfVacEngines = 6 {
-                        set engine2label3:style:bg to "starship_img/starship_9engine_rcs".
+                        set engine2label3:style:bg to "starship/img/starship_9engine_rcs".
                     }
                     if NrOfVacEngines = 3 {
-                        set engine2label3:style:bg to "starship_img/starship_6engine_rcs".
+                        set engine2label3:style:bg to "starship/img/starship_6engine_rcs".
                     }
                 }
                 else {
                     if NrOfVacEngines = 6 {
-                        set engine2label3:style:bg to "starship_img/starship_9engine_none_active".
+                        set engine2label3:style:bg to "starship/img/starship_9engine_none_active".
                     }
                     if NrOfVacEngines = 3 {
-                        set engine2label3:style:bg to "starship_img/starship_6engine_none_active".
+                        set engine2label3:style:bg to "starship/img/starship_6engine_none_active".
                     }
                 }
                 set engine1label1:style:textcolor to white.
@@ -8056,35 +8056,35 @@ function updateEnginePage {
                 if SLEngines[0]:thrust > 0 {
                     if SLEngines[1]:ignition = true and SLEngines[2]:ignition = true {
                         if NrOfVacEngines = 6 {
-                            set engine2label3:style:bg to "starship_img/starship_9engine_sl_active".
+                            set engine2label3:style:bg to "starship/img/starship_9engine_sl_active".
                         }
                         if NrOfVacEngines = 3 {
-                            set engine2label3:style:bg to "starship_img/starship_6engine_sl_active".
+                            set engine2label3:style:bg to "starship/img/starship_6engine_sl_active".
                         }
                     }
                     else if SLEngines[2]:ignition = true {
                         if NrOfVacEngines = 6 {
-                            set engine2label3:style:bg to "starship_img/starship_9engine_2sl_active".
+                            set engine2label3:style:bg to "starship/img/starship_9engine_2sl_active".
                         }
                         if NrOfVacEngines = 3 {
-                            set engine2label3:style:bg to "starship_img/starship_6engine_2sl_active".
+                            set engine2label3:style:bg to "starship/img/starship_6engine_2sl_active".
                         }
                     }
                     else {
                         if NrOfVacEngines = 6 {
-                            set engine2label3:style:bg to "starship_img/starship_9engine_1sl_active".
+                            set engine2label3:style:bg to "starship/img/starship_9engine_1sl_active".
                         }
                         if NrOfVacEngines = 3 {
-                            set engine2label3:style:bg to "starship_img/starship_6engine_1sl_active".
+                            set engine2label3:style:bg to "starship/img/starship_6engine_1sl_active".
                         }
                     }
                 }
                 else {
                     if NrOfVacEngines = 6 {
-                        set engine2label3:style:bg to "starship_img/starship_9engine_sl_ready".
+                        set engine2label3:style:bg to "starship/img/starship_9engine_sl_ready".
                     }
                     if NrOfVacEngines = 3 {
-                        set engine2label3:style:bg to "starship_img/starship_6engine_sl_ready".
+                        set engine2label3:style:bg to "starship/img/starship_6engine_sl_ready".
                     }
                 }
                 set engine1label1:style:textcolor to cyan.
@@ -8125,33 +8125,33 @@ function updateEnginePage {
                 if throttle > 0 {
                     if NrOfVacEngines = 6 {
                         if FourVacBrakingBurn {
-                            set engine2label3:style:bg to "starship_img/starship_9engine_4vac_active".
+                            set engine2label3:style:bg to "starship/img/starship_9engine_4vac_active".
                         }
                         else if TwoVacEngineLanding {
-                            set engine2label3:style:bg to "starship_img/starship_9engine_2vac_active".
+                            set engine2label3:style:bg to "starship/img/starship_9engine_2vac_active".
                         }
                         else {
-                            set engine2label3:style:bg to "starship_img/starship_9engine_vac_active".
+                            set engine2label3:style:bg to "starship/img/starship_9engine_vac_active".
                         }
                     }
                     else {
-                        set engine2label3:style:bg to "starship_img/starship_6engine_vac_active".
+                        set engine2label3:style:bg to "starship/img/starship_6engine_vac_active".
                     }
                 }
                 else {
                     if NrOfVacEngines = 6 {
                         if FourVacBrakingBurn {
-                            set engine2label3:style:bg to "starship_img/starship_9engine_4vac_ready".
+                            set engine2label3:style:bg to "starship/img/starship_9engine_4vac_ready".
                         }
                         else if TwoVacEngineLanding {
-                            set engine2label3:style:bg to "starship_img/starship_9engine_2vac_ready".
+                            set engine2label3:style:bg to "starship/img/starship_9engine_2vac_ready".
                         }
                         else {
-                            set engine2label3:style:bg to "starship_img/starship_9engine_vac_ready".
+                            set engine2label3:style:bg to "starship/img/starship_9engine_vac_ready".
                         }
                     }
                     else {
-                        set engine2label3:style:bg to "starship_img/starship_6engine_vac_ready".
+                        set engine2label3:style:bg to "starship/img/starship_6engine_vac_ready".
                     }
                 }
                 set engine1label1:style:textcolor to white.
@@ -8191,18 +8191,18 @@ function updateEnginePage {
             if SLEngines[0]:ignition = true and VACEngines[0]:ignition = true {
                 if SLEngines[0]:thrust > 0 {
                     if NrOfVacEngines = 6 {
-                        set engine2label3:style:bg to "starship_img/starship_9engine_all_active".
+                        set engine2label3:style:bg to "starship/img/starship_9engine_all_active".
                     }
                     if NrOfVacEngines = 3 {
-                        set engine2label3:style:bg to "starship_img/starship_6engine_all_active".
+                        set engine2label3:style:bg to "starship/img/starship_6engine_all_active".
                     }
                 }
                 else {
                     if NrOfVacEngines = 6 {
-                        set engine2label3:style:bg to "starship_img/starship_9engine_all_ready".
+                        set engine2label3:style:bg to "starship/img/starship_9engine_all_ready".
                     }
                     if NrOfVacEngines = 3 {
-                        set engine2label3:style:bg to "starship_img/starship_6engine_all_ready".
+                        set engine2label3:style:bg to "starship/img/starship_6engine_all_ready".
                     }
                 }
                 set engine1label1:style:textcolor to cyan.
@@ -8275,129 +8275,129 @@ function updateOrbit {
         if hasnode {
             set orbit1label3:text to "       <b>" + timeSpanCalculator(nextnode:eta) + "</b>".
             set orbit2label3:text to "<b>ΔV: " + round(nextnode:deltav:mag, 1) + "m/s</b>".
-            set orbit1label3:style:bg to "starship_img/starship_maneuver_node".
+            set orbit1label3:style:bg to "starship/img/starship_maneuver_node".
             set orbit1label3:style:textcolor to magenta.
             set orbit2label3:style:textcolor to magenta.}
         else {
             set orbit1label3:text to "".
             set orbit2label3:text to "<b>  -</b>".
-            set orbit1label3:style:bg to "starship_img/starship_maneuver_node_grey".
+            set orbit1label3:style:bg to "starship/img/starship_maneuver_node_grey".
             set orbit1label3:style:textcolor to grey.
             set orbit2label3:style:textcolor to grey.}
         if homeconnection:isconnected {
             if body:name = "Kerbin" {
                 if ship:status = "LANDED" or ship:status = "PRELAUNCH" {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_kerbin_landed".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_kerbin_landed".
                 }
                 else if ship:status = "SUB_ORBITAL" and verticalspeed > 0 or ship:status = "FLYING" and verticalspeed > 0 or LaunchButtonIsRunning {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_kerbin_launch".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_kerbin_launch".
                 }
                 else if ship:status = "SUB_ORBITAL" and verticalspeed < 0 or ship:status = "FLYING" and verticalspeed < 0 {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_kerbin_reentry".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_kerbin_reentry".
                 }
                 else {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_kerbin".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_kerbin".
                 }
                 set orbit3label3:style:textcolor to cyan.
-                set orbit3label3:style:bg to "starship_img/starship_comms_cyan".
+                set orbit3label3:style:bg to "starship/img/starship_comms_cyan".
                 set orbit3label3:text to "<b>      GPS/GPS</b>".
             }
             else if body:name = "Earth" {
                 if ship:status = "LANDED" or ship:status = "PRELAUNCH" {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_earth_landed".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_earth_landed".
                 }
                 else if ship:status = "SUB_ORBITAL" and verticalspeed > 0 or ship:status = "FLYING" and verticalspeed > 0 or LaunchButtonIsRunning {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_earth_launch".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_earth_launch".
                 }
                 else if ship:status = "SUB_ORBITAL" and verticalspeed < 0 or ship:status = "FLYING" and verticalspeed < 0 {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_earth_reentry".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_earth_reentry".
                 }
                 else {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_earth".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_earth".
                 }
                 set orbit3label3:style:textcolor to cyan.
-                set orbit3label3:style:bg to "starship_img/starship_comms_cyan".
+                set orbit3label3:style:bg to "starship/img/starship_comms_cyan".
                 set orbit3label3:text to "<b>      GPS/GPS</b>".
             }
             else if body:name = "Duna" {
                 if ship:status = "LANDED" or ship:status = "PRELAUNCH" {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_duna_landed".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_duna_landed".
                 }
                 else if ship:status = "SUB_ORBITAL" and verticalspeed > 0 or ship:status = "FLYING" and verticalspeed > 0 {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_duna_launch".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_duna_launch".
                 }
                 else if ship:status = "SUB_ORBITAL" and verticalspeed < 0 or ship:status = "FLYING" and verticalspeed < 0 {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_duna_reentry".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_duna_reentry".
                 }
                 else {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_duna".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_duna".
                 }
                 set orbit3label3:style:textcolor to white.
-                set orbit3label3:style:bg to "starship_img/starship_comms_celestial_nav".
+                set orbit3label3:style:bg to "starship/img/starship_comms_celestial_nav".
                 set orbit3label3:text to "<b>      CBN/CBN</b>".
             }
             else if body:name = "Mars" {
                 if ship:status = "LANDED" or ship:status = "PRELAUNCH" {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_mars_landed".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_mars_landed".
                 }
                 else if ship:status = "SUB_ORBITAL" and verticalspeed > 0 or ship:status = "FLYING" and verticalspeed > 0 {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_mars_launch".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_mars_launch".
                 }
                 else if ship:status = "SUB_ORBITAL" and verticalspeed < 0 or ship:status = "FLYING" and verticalspeed < 0 {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_mars_reentry".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_mars_reentry".
                 }
                 else {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_mars".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_mars".
                 }
                 set orbit3label3:style:textcolor to white.
-                set orbit3label3:style:bg to "starship_img/starship_comms_celestial_nav".
+                set orbit3label3:style:bg to "starship/img/starship_comms_celestial_nav".
                 set orbit3label3:text to "<b>      CBN/CBN</b>".
             }
             else if body:name = "Mun" {
                 if ship:status = "LANDED" or ship:status = "PRELAUNCH" {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_mun_landed".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_mun_landed".
                 }
                 else if ship:status = "SUB_ORBITAL" and verticalspeed > 0 or ship:status = "FLYING" and verticalspeed > 0 {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_mun_launch".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_mun_launch".
                 }
                 else if ship:status = "SUB_ORBITAL" and verticalspeed < 0 or ship:status = "FLYING" and verticalspeed < 0 {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_mun_reentry".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_mun_reentry".
                 }
                 else {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_mun".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_mun".
                 }
                 set orbit3label3:style:textcolor to cyan.
-                set orbit3label3:style:bg to "starship_img/starship_comms_cyan".
+                set orbit3label3:style:bg to "starship/img/starship_comms_cyan".
                 set orbit3label3:text to "<b>      GPS/CBN</b>".
             }
             else if body:name = "Moon" {
                 if ship:status = "LANDED" or ship:status = "PRELAUNCH" {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_moon_landed".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_moon_landed".
                 }
                 else if ship:status = "SUB_ORBITAL" and verticalspeed > 0 or ship:status = "FLYING" and verticalspeed > 0 {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_moon_launch".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_moon_launch".
                 }
                 else if ship:status = "SUB_ORBITAL" and verticalspeed < 0 or ship:status = "FLYING" and verticalspeed < 0 {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_moon_reentry".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_moon_reentry".
                 }
                 else {
-                    set orbit1label2:style:bg to "starship_img/orbit_page_background_moon".
+                    set orbit1label2:style:bg to "starship/img/orbit_page_background_moon".
                 }
                 set orbit3label3:style:textcolor to cyan.
-                set orbit3label3:style:bg to "starship_img/starship_comms_cyan".
+                set orbit3label3:style:bg to "starship/img/starship_comms_cyan".
                 set orbit3label3:text to "<b>      GPS/CBN</b>".
             }
             else {
-                set orbit1label2:style:bg to "starship_img/orbit_page_background_transfer".
+                set orbit1label2:style:bg to "starship/img/orbit_page_background_transfer".
                 set orbit3label3:style:textcolor to white.
-                set orbit3label3:style:bg to "starship_img/starship_comms_celestial_nav".
+                set orbit3label3:style:bg to "starship/img/starship_comms_celestial_nav".
                 set orbit3label3:text to "<b>      CBN/CBN</b>".
             }
         }
         else {
-            set orbit1label2:style:bg to "starship_img/orbit_page_background_unknown_transfer".
+            set orbit1label2:style:bg to "starship/img/orbit_page_background_unknown_transfer".
             set orbit3label3:style:textcolor to yellow.
-            set orbit3label3:style:bg to "starship_img/starship_comms_grey".
+            set orbit3label3:style:bg to "starship/img/starship_comms_grey".
             set orbit3label3:text to "<b>      IRS/IRS</b>".
         }
         set OrbitPageIsRunning to false.
@@ -8411,26 +8411,26 @@ function updateCrew {
         set CrewList to ship:crew.
         if CrewList:length > 0 {
             if CrewList[0]:gender = "male" {
-                set crew1label1:style:bg to "starship_img/starship_crew_male".
+                set crew1label1:style:bg to "starship/img/starship_crew_male".
             }
             else {
-                set crew1label1:style:bg to "starship_img/starship_crew_female".
+                set crew1label1:style:bg to "starship/img/starship_crew_female".
             }
             set crew3label1:text to CrewList[0]:name:split(" ")[0].
             set crew2label1:text to "".
             set crew2label1:style:bg to FindExperience(CrewList[0]:experience).
             if CrewList[0]:trait  = "Pilot" {
-                set crew3label1:style:bg to "starship_img/starship_crew_pilot".
+                set crew3label1:style:bg to "starship/img/starship_crew_pilot".
             }
             if CrewList[0]:trait  = "Engineer" {
-                set crew3label1:style:bg to "starship_img/starship_crew_engineer".
+                set crew3label1:style:bg to "starship/img/starship_crew_engineer".
             }
             if CrewList[0]:trait  = "Scientist" {
-                set crew3label1:style:bg to "starship_img/starship_crew_scientist".
+                set crew3label1:style:bg to "starship/img/starship_crew_scientist".
             }
         }
         else {
-            set crew1label1:style:bg to "starship_img/starship_crew_grey".
+            set crew1label1:style:bg to "starship/img/starship_crew_grey".
             set crew2label1:text to "<b>1</b>".
             set crew3label1:style:bg to "".
             set crew2label1:style:bg to "".
@@ -8439,26 +8439,26 @@ function updateCrew {
         }
         if CrewList:length > 1 {
             if CrewList[1]:gender = "male" {
-                set crew1label2:style:bg to "starship_img/starship_crew_male".
+                set crew1label2:style:bg to "starship/img/starship_crew_male".
             }
             else {
-                set crew1label2:style:bg to "starship_img/starship_crew_female".
+                set crew1label2:style:bg to "starship/img/starship_crew_female".
             }
             set crew3label2:text to CrewList[1]:name:split(" ")[0].
             set crew2label2:text to "".
             set crew2label2:style:bg to FindExperience(CrewList[1]:experience).
             if CrewList[1]:trait  = "Pilot" {
-                set crew3label2:style:bg to "starship_img/starship_crew_pilot".
+                set crew3label2:style:bg to "starship/img/starship_crew_pilot".
             }
             if CrewList[1]:trait  = "Engineer" {
-                set crew3label2:style:bg to "starship_img/starship_crew_engineer".
+                set crew3label2:style:bg to "starship/img/starship_crew_engineer".
             }
             if CrewList[1]:trait  = "Scientist" {
-                set crew3label2:style:bg to "starship_img/starship_crew_scientist".
+                set crew3label2:style:bg to "starship/img/starship_crew_scientist".
             }
         }
         else {
-            set crew1label2:style:bg to "starship_img/starship_crew_grey".
+            set crew1label2:style:bg to "starship/img/starship_crew_grey".
             set crew2label2:text to "<b>2</b>".
             set crew3label2:style:bg to "".
             set crew2label2:style:bg to "".
@@ -8467,26 +8467,26 @@ function updateCrew {
         }
         if CrewList:length > 2 {
             if CrewList[2]:gender = "male" {
-                set crew1label3:style:bg to "starship_img/starship_crew_male".
+                set crew1label3:style:bg to "starship/img/starship_crew_male".
             }
             else {
-                set crew1label3:style:bg to "starship_img/starship_crew_female".
+                set crew1label3:style:bg to "starship/img/starship_crew_female".
             }
             set crew3label3:text to CrewList[2]:name:split(" ")[0].
             set crew2label3:text to "".
             set crew2label3:style:bg to FindExperience(CrewList[2]:experience).
             if CrewList[2]:trait  = "Pilot" {
-                set crew3label3:style:bg to "starship_img/starship_crew_pilot".
+                set crew3label3:style:bg to "starship/img/starship_crew_pilot".
             }
             if CrewList[2]:trait  = "Engineer" {
-                set crew3label3:style:bg to "starship_img/starship_crew_engineer".
+                set crew3label3:style:bg to "starship/img/starship_crew_engineer".
             }
             if CrewList[2]:trait  = "Scientist" {
-                set crew3label3:style:bg to "starship_img/starship_crew_scientist".
+                set crew3label3:style:bg to "starship/img/starship_crew_scientist".
             }
         }
         else {
-            set crew1label3:style:bg to "starship_img/starship_crew_grey".
+            set crew1label3:style:bg to "starship/img/starship_crew_grey".
             set crew2label3:text to "<b>3</b>".
             set crew3label3:style:bg to "".
             set crew2label3:style:bg to "".
@@ -8495,26 +8495,26 @@ function updateCrew {
         }
         if CrewList:length > 3 {
             if CrewList[3]:gender = "male" {
-                set crew1label4:style:bg to "starship_img/starship_crew_male".
+                set crew1label4:style:bg to "starship/img/starship_crew_male".
             }
             else {
-                set crew1label4:style:bg to "starship_img/starship_crew_female".
+                set crew1label4:style:bg to "starship/img/starship_crew_female".
             }
             set crew3label4:text to CrewList[3]:name:split(" ")[0].
             set crew2label4:text to "".
             set crew2label4:style:bg to FindExperience(CrewList[3]:experience).
             if CrewList[3]:trait  = "Pilot" {
-                set crew3label4:style:bg to "starship_img/starship_crew_pilot".
+                set crew3label4:style:bg to "starship/img/starship_crew_pilot".
             }
             if CrewList[3]:trait  = "Engineer" {
-                set crew3label4:style:bg to "starship_img/starship_crew_engineer".
+                set crew3label4:style:bg to "starship/img/starship_crew_engineer".
             }
             if CrewList[3]:trait  = "Scientist" {
-                set crew3label4:style:bg to "starship_img/starship_crew_scientist".
+                set crew3label4:style:bg to "starship/img/starship_crew_scientist".
             }
         }
         else {
-            set crew1label4:style:bg to "starship_img/starship_crew_grey".
+            set crew1label4:style:bg to "starship/img/starship_crew_grey".
             set crew2label4:text to "<b>4</b>".
             set crew3label4:style:bg to "".
             set crew2label4:style:bg to "".
@@ -8523,26 +8523,26 @@ function updateCrew {
         }
         if CrewList:length > 4 {
             if CrewList[4]:gender = "male" {
-                set crew1label5:style:bg to "starship_img/starship_crew_male".
+                set crew1label5:style:bg to "starship/img/starship_crew_male".
             }
             else {
-                set crew1label5:style:bg to "starship_img/starship_crew_female".
+                set crew1label5:style:bg to "starship/img/starship_crew_female".
             }
             set crew3label5:text to CrewList[4]:name:split(" ")[0].
             set crew2label5:text to "".
             set crew2label5:style:bg to FindExperience(CrewList[4]:experience).
             if CrewList[4]:trait  = "Pilot" {
-                set crew3label5:style:bg to "starship_img/starship_crew_pilot".
+                set crew3label5:style:bg to "starship/img/starship_crew_pilot".
             }
             if CrewList[4]:trait  = "Engineer" {
-                set crew3label5:style:bg to "starship_img/starship_crew_engineer".
+                set crew3label5:style:bg to "starship/img/starship_crew_engineer".
             }
             if CrewList[4]:trait  = "Scientist" {
-                set crew3label5:style:bg to "starship_img/starship_crew_scientist".
+                set crew3label5:style:bg to "starship/img/starship_crew_scientist".
             }
         }
         else {
-            set crew1label5:style:bg to "starship_img/starship_crew_grey".
+            set crew1label5:style:bg to "starship/img/starship_crew_grey".
             set crew2label5:text to "<b>5</b>".
             set crew3label5:style:bg to "".
             set crew2label5:style:bg to "".
@@ -8551,26 +8551,26 @@ function updateCrew {
         }
         if CrewList:length > 5 {
             if CrewList[5]:gender = "male" {
-                set crew1label6:style:bg to "starship_img/starship_crew_male".
+                set crew1label6:style:bg to "starship/img/starship_crew_male".
             }
             else {
-                set crew1label6:style:bg to "starship_img/starship_crew_female".
+                set crew1label6:style:bg to "starship/img/starship_crew_female".
             }
             set crew3label6:text to CrewList[5]:name:split(" ")[0].
             set crew2label6:text to "".
             set crew2label6:style:bg to FindExperience(CrewList[5]:experience).
             if CrewList[5]:trait  = "Pilot" {
-                set crew3label6:style:bg to "starship_img/starship_crew_pilot".
+                set crew3label6:style:bg to "starship/img/starship_crew_pilot".
             }
             if CrewList[5]:trait  = "Engineer" {
-                set crew3label6:style:bg to "starship_img/starship_crew_engineer".
+                set crew3label6:style:bg to "starship/img/starship_crew_engineer".
             }
             if CrewList[5]:trait  = "Scientist" {
-                set crew3label6:style:bg to "starship_img/starship_crew_scientist".
+                set crew3label6:style:bg to "starship/img/starship_crew_scientist".
             }
         }
         else {
-            set crew1label6:style:bg to "starship_img/starship_crew_grey".
+            set crew1label6:style:bg to "starship/img/starship_crew_grey".
             set crew2label6:text to "<b>6</b>".
             set crew3label6:style:bg to "".
             set crew2label6:style:bg to "".
@@ -8579,26 +8579,26 @@ function updateCrew {
         }
         if CrewList:length > 6 {
             if CrewList[6]:gender = "male" {
-                set crew1label7:style:bg to "starship_img/starship_crew_male".
+                set crew1label7:style:bg to "starship/img/starship_crew_male".
             }
             else {
-                set crew1label7:style:bg to "starship_img/starship_crew_female".
+                set crew1label7:style:bg to "starship/img/starship_crew_female".
             }
             set crew3label7:text to CrewList[6]:name:split(" ")[0].
             set crew2label7:text to "".
             set crew2label7:style:bg to FindExperience(CrewList[6]:experience).
             if CrewList[6]:trait  = "Pilot" {
-                set crew3label7:style:bg to "starship_img/starship_crew_pilot".
+                set crew3label7:style:bg to "starship/img/starship_crew_pilot".
             }
             if CrewList[6]:trait  = "Engineer" {
-                set crew3label7:style:bg to "starship_img/starship_crew_engineer".
+                set crew3label7:style:bg to "starship/img/starship_crew_engineer".
             }
             if CrewList[6]:trait  = "Scientist" {
-                set crew3label7:style:bg to "starship_img/starship_crew_scientist".
+                set crew3label7:style:bg to "starship/img/starship_crew_scientist".
             }
         }
         else {
-            set crew1label7:style:bg to "starship_img/starship_crew_grey".
+            set crew1label7:style:bg to "starship/img/starship_crew_grey".
             set crew2label7:text to "<b>7</b>".
             set crew3label7:style:bg to "".
             set crew2label7:style:bg to "".
@@ -8607,26 +8607,26 @@ function updateCrew {
         }
         if CrewList:length > 7 {
             if CrewList[7]:gender = "male" {
-                set crew1label8:style:bg to "starship_img/starship_crew_male".
+                set crew1label8:style:bg to "starship/img/starship_crew_male".
             }
             else {
-                set crew1label8:style:bg to "starship_img/starship_crew_female".
+                set crew1label8:style:bg to "starship/img/starship_crew_female".
             }
             set crew3label8:text to CrewList[7]:name:split(" ")[0].
             set crew2label8:text to "".
             set crew2label8:style:bg to FindExperience(CrewList[7]:experience).
             if CrewList[7]:trait  = "Pilot" {
-                set crew3label8:style:bg to "starship_img/starship_crew_pilot".
+                set crew3label8:style:bg to "starship/img/starship_crew_pilot".
             }
             if CrewList[7]:trait  = "Engineer" {
-                set crew3label8:style:bg to "starship_img/starship_crew_engineer".
+                set crew3label8:style:bg to "starship/img/starship_crew_engineer".
             }
             if CrewList[7]:trait  = "Scientist" {
-                set crew3label8:style:bg to "starship_img/starship_crew_scientist".
+                set crew3label8:style:bg to "starship/img/starship_crew_scientist".
             }
         }
         else {
-            set crew1label8:style:bg to "starship_img/starship_crew_grey".
+            set crew1label8:style:bg to "starship/img/starship_crew_grey".
             set crew2label8:text to "<b>8</b>".
             set crew3label8:style:bg to "".
             set crew2label8:style:bg to "".
@@ -8635,26 +8635,26 @@ function updateCrew {
         }
         if CrewList:length > 8 {
             if CrewList[8]:gender = "male" {
-                set crew1label9:style:bg to "starship_img/starship_crew_male".
+                set crew1label9:style:bg to "starship/img/starship_crew_male".
             }
             else {
-                set crew1label9:style:bg to "starship_img/starship_crew_female".
+                set crew1label9:style:bg to "starship/img/starship_crew_female".
             }
             set crew3label9:text to CrewList[8]:name:split(" ")[0].
             set crew2label9:text to "".
             set crew2label9:style:bg to FindExperience(CrewList[8]:experience).
             if CrewList[8]:trait  = "Pilot" {
-                set crew3label9:style:bg to "starship_img/starship_crew_pilot".
+                set crew3label9:style:bg to "starship/img/starship_crew_pilot".
             }
             if CrewList[8]:trait  = "Engineer" {
-                set crew3label9:style:bg to "starship_img/starship_crew_engineer".
+                set crew3label9:style:bg to "starship/img/starship_crew_engineer".
             }
             if CrewList[8]:trait  = "Scientist" {
-                set crew3label9:style:bg to "starship_img/starship_crew_scientist".
+                set crew3label9:style:bg to "starship/img/starship_crew_scientist".
             }
         }
         else {
-            set crew1label9:style:bg to "starship_img/starship_crew_grey".
+            set crew1label9:style:bg to "starship/img/starship_crew_grey".
             set crew2label9:text to "<b>9</b>".
             set crew3label9:style:bg to "".
             set crew2label9:style:bg to "".
@@ -8663,26 +8663,26 @@ function updateCrew {
         }
         if CrewList:length > 9 {
             if CrewList[9]:gender = "male" {
-                set crew1label10:style:bg to "starship_img/starship_crew_male".
+                set crew1label10:style:bg to "starship/img/starship_crew_male".
             }
             else {
-                set crew1label10:style:bg to "starship_img/starship_crew_female".
+                set crew1label10:style:bg to "starship/img/starship_crew_female".
             }
             set crew3label10:text to CrewList[9]:name:split(" ")[0].
             set crew2label10:text to "".
             set crew2label10:style:bg to FindExperience(CrewList[9]:experience).
             if CrewList[9]:trait  = "Pilot" {
-                set crew3label10:style:bg to "starship_img/starship_crew_pilot".
+                set crew3label10:style:bg to "starship/img/starship_crew_pilot".
             }
             if CrewList[9]:trait  = "Engineer" {
-                set crew3label10:style:bg to "starship_img/starship_crew_engineer".
+                set crew3label10:style:bg to "starship/img/starship_crew_engineer".
             }
             if CrewList[9]:trait  = "Scientist" {
-                set crew3label10:style:bg to "starship_img/starship_crew_scientist".
+                set crew3label10:style:bg to "starship/img/starship_crew_scientist".
             }
         }
         else {
-            set crew1label10:style:bg to "starship_img/starship_crew_grey".
+            set crew1label10:style:bg to "starship/img/starship_crew_grey".
             set crew2label10:text to "<b>10</b>".
             set crew3label10:style:bg to "".
             set crew2label10:style:bg to "".
@@ -8691,11 +8691,11 @@ function updateCrew {
         }
         if time:seconds > prevFanTime + 0.5 {
             if fan {
-                set crewlabel6:style:bg to "starship_img/fan_spinning_1".
+                set crewlabel6:style:bg to "starship/img/fan_spinning_1".
                 set fan to false.
             }
             else {
-                set crewlabel6:style:bg to "starship_img/fan_spinning_2".
+                set crewlabel6:style:bg to "starship/img/fan_spinning_2".
                 set fan to true.
             }
             set TempPressVariations to time:seconds / 3600 - floor(time:seconds / 3600).
@@ -8721,19 +8721,19 @@ function FindExperience {
         return "".
     }
     if experience = 1 {
-        return "starship_img/starship_crew_1star".
+        return "starship/img/starship_crew_1star".
     }
     if experience = 2 {
-        return "starship_img/starship_crew_2star".
+        return "starship/img/starship_crew_2star".
     }
     if experience = 3 {
-        return "starship_img/starship_crew_3star".
+        return "starship/img/starship_crew_3star".
     }
     if experience = 4 {
-        return "starship_img/starship_crew_4star".
+        return "starship/img/starship_crew_4star".
     }
     if experience = 5 {
-        return "starship_img/starship_crew_5star".
+        return "starship/img/starship_crew_5star".
     }
 }
 
@@ -8868,7 +8868,7 @@ function setflaps {
 
 
 function AutoDocking {
-    set textbox:style:bg to "starship_img/starship_main_square_bg".
+    set textbox:style:bg to "starship/img/starship_main_square_bg".
     set target:loaddistance:orbit:unload to 25000.
     set target:loaddistance:orbit:load to 10050.
     set target:loaddistance:orbit:unpack to 2100.
@@ -8989,7 +8989,7 @@ function AutoDockSteering {
     set runningprogram to "Auto-Docking".
     SendPing().
     rcs on.
-    set textbox:style:bg to "starship_img/starship_main_square_bg".
+    set textbox:style:bg to "starship/img/starship_main_square_bg".
     if kuniverse:timewarp:warp > 0 {set kuniverse:timewarp:warp to 0.}
     if not (cancelconfirmed) {
         set status1:style:textcolor to green.
@@ -9181,7 +9181,7 @@ function LandwithoutAtmo {
         set SteeringManager:ROLLCONTROLANGLERANGE to 10.
         set TimeToOVHD to 90.
         set config:ipu to max(CPUSPEED, 600).
-        set textbox:style:bg to "starship_img/starship_main_square_bg".
+        set textbox:style:bg to "starship/img/starship_main_square_bg".
         set LandingFacingVector to v(0, 0, 0).
         set CosAngle to 1.
         set LandSomewhereElse to false.
@@ -9201,7 +9201,7 @@ function LandwithoutAtmo {
         set launchlabel:style:textcolor to grey.
         HideEngineToggles(1).
         ShutDownAllEngines().
-        set launchlabel:style:bg to "starship_img/starship_background".
+        set launchlabel:style:bg to "starship/img/starship_background".
         ShowButtons(0).
         InhibitButtons(1, 1, 0).
         for res in tank:resources {
@@ -9340,7 +9340,7 @@ function LandwithoutAtmo {
         Tank:getmodule("ModuleRCSFX"):SetField("thrust limiter", 75).
         unlock steering.
         LogToFile("Self-Check Complete, Landing Program Complete.").
-        set textbox:style:bg to "starship_img/starship_main_square_bg".
+        set textbox:style:bg to "starship/img/starship_main_square_bg".
         wait 3.
         ClearInterfaceAndSteering().
     }
@@ -10141,7 +10141,7 @@ function OwnBegin {
     LogToFile("Own Re-Entry Program Started").
     set runningprogram to "De-orbit & Landing".
     set landlabel:style:textcolor to green.
-    set textbox:style:bg to "starship_img/starship_main_square_bg".
+    set textbox:style:bg to "starship/img/starship_main_square_bg".
     HideEngineToggles(1).
     ShutDownAllEngines().
     sCMNTank:shutdown.
@@ -10873,9 +10873,9 @@ function ClearInterfaceAndSteering {
     }
     wait 0.001.
     set launchlabel:style:textcolor to white.
-    set launchlabel:style:bg to "starship_img/starship_background_dark".
+    set launchlabel:style:bg to "starship/img/starship_background_dark".
     set landlabel:style:textcolor to white.
-    set landlabel:style:bg to "starship_img/starship_background_dark".
+    set landlabel:style:bg to "starship/img/starship_background_dark".
     if defined AltitudeOverLZ {
         unset AltitudeOverLZ.
     }
@@ -11140,10 +11140,10 @@ function HideEngineToggles {
             set engine2label3:style:overflow:top to -5.
             set engine2label3:style:overflow:bottom to 55.
             if NrOfVacEngines = 6 {
-                set engine2label3:style:bg to "starship_img/starship_9engine_none_active".
+                set engine2label3:style:bg to "starship/img/starship_9engine_none_active".
             }
             if NrOfVacEngines = 3 {
-                set engine2label3:style:bg to "starship_img/starship_6engine_none_active".
+                set engine2label3:style:bg to "starship/img/starship_6engine_none_active".
             }
             set engine1label4:text to "-".
         }
@@ -11718,7 +11718,7 @@ function ManRun {
 function PerformBurn {
     parameter Burntime, ProgradeVelocity, NormalVelocity, RadialVelocity, BurnType.
     set config:ipu to CPUSPEED.
-    set textbox:style:bg to "starship_img/starship_main_square_bg".
+    set textbox:style:bg to "starship/img/starship_main_square_bg".
     set SingleEngineDeOrbitBurn to false.
     if BurnTime:istype("TimeStamp") {
         if BurnType = "DeOrbit" {
@@ -12334,10 +12334,10 @@ function ToggleHeaderTank {
 function SetShipBGPage {
 
     if ShipType = "Block3PEZ" {
-        set textbox:style:bg to "starship_img/starship_main_square_bg_block3PEZ".
+        set textbox:style:bg to "starship/img/starship_main_square_bg_block3PEZ".
     }
     if ShipType = "Block3Cargo" {
-        set textbox:style:bg to "starship_img/starship_main_square_bg_block3Cargo".
+        set textbox:style:bg to "starship/img/starship_main_square_bg_block3Cargo".
     }
 }
 
