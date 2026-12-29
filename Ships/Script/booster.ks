@@ -1,6 +1,6 @@
 wait until ship:unpacked.
 
-for libName in list("common", "tower", "win") {
+for libName in list("common", "tower", "win", "boosters") {
     if homeconnection:isconnected and exists("0:/lib/" + libName + ".ks") {
         if not exists("1:/lib") createdir("1:/lib").
         copypath("0:/lib/" + libName + ".ks", "1:/lib/" + libName + ".ks").
@@ -72,17 +72,19 @@ set PadB to false.
 set GFset to false.
 set ECset to false.
 set BTset to false.
+BoosterKnow().
 for part in ship:parts {
 
-    if part:name:contains("SEP.26.BOOSTER.CORE") and not BTset {
-        set BoosterType to "Block3".
+    if part:name:contains("BOOSTER.CORE") and not BTset {
+        set BoosterType to BoosterKind.
         set BoosterCore to part.
         set bLOXTank to part.
         set bCH4Tank to part.
         set bCMNDome to part.
         set FWD to part.
         set HSR to part.
-        set HSRType to "Block3".
+        if RingOn() set HSR to ship:partsnamedpattern("BOOSTER[.]HSR")[0].
+        set HSRType to BoosterKind.
         set RandomFlip to false.
         set DumpVents to list().
         set ModulesFound to false.
@@ -98,13 +100,13 @@ for part in ship:parts {
         set BTset to true.
         set SinglePartBooster to true.
     }
-    if part:name:contains("SEP.26.BOOSTER.CLUSTER") and not ECset {
-        set BoosterEngines to ship:partsnamed("SEP.26.BOOSTER.CLUSTER").
+    if part:name:contains("BOOSTER.CLUSTER") and not ECset {
+        set BoosterEngines to ship:partsnamedpattern("BOOSTER[.]CLUSTER").
         set ECset to true.
     }
-    if part:name:contains("SEP.26.BOOSTER.GRIDFIN") and not GFset {
-        set GridfinLength to ship:partsnamed("SEP.26.BOOSTER.GRIDFIN"):length.
-        set GridfinsName to "SEP.26.BOOSTER.GRIDFIN".
+    if part:name:contains("BOOSTER.GRIDFIN") and not GFset {
+        set GridfinLength to ship:partsnamedpattern("BOOSTER[.]GRIDFIN"):length.
+        set GridfinsName to part:name.
         set GFset to true.
     }
 }
@@ -190,7 +192,7 @@ wait 0.2.
 
 set ShipTypeFound to false.
 for part in ship:parts {
-    if part:name:contains("SEP.26.SHIP.CORE") {
+    if part:name:contains("SHIP.CORE") {
         set ShipTank to part.
         set ShipConnectedToBooster to true.
         set ShipTank:getmodule("kOSProcessor"):volume:name to "Starship".
@@ -198,9 +200,9 @@ for part in ship:parts {
     if part:name:contains("OLM.B2") {
         set PadB to true.
     }
-    if part:name:contains("SEP.26.SHIP.CORE") {
+    if part:name:contains("SHIP.CORE") {
         set RandomFlip to false.
-        set ShipType to "Block3".
+        set ShipType to BoosterKind.
         set ShipTypeFound to true.
     }
     else if not ShipTypeFound set ShipType to "None".
@@ -210,7 +212,7 @@ set EnginesFound to false.
 FindEngines().
 
 function FindEngines {
-    if BoosterEngines[0]:children:length > 1 and (BoosterEngines[0]:children[0]:name:contains("SEP.26.R3.SL.C") or BoosterEngines[0]:children[0]:name:contains("Raptor.3RB") or BoosterEngines[0]:children[0]:name:contains("SEP.26.R3.SL.B") or BoosterEngines[0]:children[1]:name:contains("SEP.26.R3.SL.C") or BoosterEngines[0]:children[1]:name:contains("SEP.26.R3.SL.B") or BoosterEngines[0]:children[0]:title:contains("Nagata")) {
+    if BoosterEngines[0]:children:length > 1 and (BoosterEngines[0]:children[0]:name:contains("SEP.26.R3.SL.C") or BoosterEngines[0]:children[0]:name:contains("Raptor.3RB") or BoosterEngines[0]:children[0]:name:contains("SEP.26.R3.SL.B") or BoosterEngines[0]:children[0]:name:contains("RAPTOR2.SL") or BoosterEngines[0]:children[1]:name:contains("RAPTOR2.SL") or BoosterEngines[0]:children[1]:name:contains("SEP.26.R3.SL.C") or BoosterEngines[0]:children[1]:name:contains("SEP.26.R3.SL.B") or BoosterEngines[0]:children[0]:title:contains("Nagata")) {
         set BoosterSingleEngines to true.
         set BoosterSingleEnginesRB to list().
         set BoosterSingleEnginesRC to list().
@@ -260,8 +262,8 @@ when EnginesFound then {
         }
     }
     if defined CtrGimbMod {} else set CtrGimbMod to false.
-    if defined Mid2GimbMod {} else set Mid2GimbMod to false.
     if defined MidGimbMod {} else set MidGimbMod to false.
+    if defined Mid2GimbMod {} else set Mid2GimbMod to MidGimbMod.
 }
 
 wait until EnginesFound.
@@ -465,6 +467,9 @@ set LandTiltMin to 11.
 set LandTiltCatch to 2.5.
 set LandTiltSlope to 0.06.
 set LandThr to 1.
+set LandThrLast to 1.
+set LandThrTop to 1.
+set MidTop to 150.
 set LandThrMin to 0.33.
 set LandBurnFloor to 750.
 set LandTrackTime to 1.5.
@@ -510,6 +515,7 @@ set CatchOffsetSide to 0.
 function LandingNumbersReal {
     set BoosterGlideDistance to 1600.
     set LandThr to 0.3.
+    set LandThrLast to 0.3.
     set LandThrMin to 0.267.
     set LandBurnFloor to 806.9.
     set LandReach to 3.2.
@@ -756,10 +762,11 @@ if RSS {
     LandingNumbersReal().
 }
 else set BoosterGlideDistance to BoosterGlideDistance * 1.8.
+if BoosterKind <> "Block3" BoosterNumbers().
 set Block3PollTime to 10.
 set BoosterGlideFactor to BoosterGlideFactor * 0.85.
 
-set LFBoosterFuelCutOff to LandingReserveUnits.
+set LFBoosterFuelCutOff to LandingReserveUnits * BoosterRow(choose "reserve" if RSS else "reserveQuarter").
 for res in bCH4Tank:resources {
     if res:name = "LqdMethane" or res:name = "CooledLqdMethane" or res:name = "LiquidFuel" {
         if res:density > 0 set LFdensity to res:density.
@@ -850,7 +857,7 @@ when SECO then set SECOTime to time:seconds.
 wait 0.1.
 
 until False {
-    set ShipConnectedToBooster to ship:partsnamedpattern("SEP.26.SHIP.CORE"):length > 0.
+    set ShipConnectedToBooster to ship:partsnamedpattern("SHIP[.]CORE"):length > 0.
     if not OnceShipName {
         set starship to ship:name.
         set OnceShipName to true.
@@ -1023,6 +1030,11 @@ function FlipPrepare {
         set FlipRampStart to time:seconds.
         lock FlipCmdAngle to min(FlipTotalAngle, min((time:seconds - FlipRampStart) * FlipSlewRate, vAng(ship:facing:forevector, FlipStartFacing:forevector) + FlipLead)).
         lock FlipPitchDir to ANGLEAXIS(FlipCmdAngle, FlipAxis) * FlipStartFacing.
+        if BoosterRow("turn") = "random" {
+            TurnBegin(FlipTargetDir).
+            lock FlipPitchDir to TurnFacing().
+            lock FlipCmdAngle to FlipTotalAngle - TurnLeft().
+        }
         lock steering to FlipPitchDir.
         set FlipRampActive to true.
     }
@@ -1141,7 +1153,7 @@ function FlipStart {
             set MidStageDone to true.
             if BoosterEngines[0]:getmodule("ModuleSEPEngineSwitch"):hasfield("Mode") {
                 set Mode to EngineMode().
-                if Mode = "2Inner" or Mode = "MiddleTwo" or Mode = "Middle Two" or Mode = "Raptor_3_2Inner" {
+                if Mode = "2Inner" or Mode = "MiddleTwo" or Mode = "Middle Two" or Mode = "Raptor_3_2Inner" or BoosterKind <> "Block3" {
                     MidGimbMod:SetField("gimbal limit", 90).
                     MidGimbMod:doaction("free gimbal", true).
                     Mid2GimbMod:SetField("gimbal limit", 90).
@@ -1163,7 +1175,7 @@ function FlipStart {
                 }
             }
         }
-        else {
+        else if BoosterKind = "Block3" {
             Mid2GimbMod:SetField("gimbal limit", 90).
             MidGimbMod:SetField("gimbal limit", 90).
             MidGimbMod:doaction("free gimbal", true).
@@ -1185,7 +1197,7 @@ function FlipStart {
                     for eng in BoosterSingleEnginesRB if eng:hassuffix("activate") eng:shutdown.
                 }
             }
-            else {
+            else if BoosterKind = "Block3" {
                 FewerEngines().
             }
         }
@@ -1450,6 +1462,20 @@ function HotstageRingDrop {
 
     SetRcsLimit(60).
 
+    if RingOn() {
+        local ringTime is time:seconds + 2.
+        until time:seconds > ringTime {
+            SteeringCorrections().
+            PollUpdate().
+            wait 0.05.
+        }
+        if RingDrop(BoosterCore, { SetLoadDistances(choose 1750000 if RSS else 1500000). }) {
+            HUDTEXT("Hot-stage ring jettison", 5, 2, 20, green, false).
+            lock throttle to 0.
+            rcs on.
+        }
+        set turnTime to time:seconds.
+    }
 
     if HSRJet and defined HSR and not BoosterType:contains("Block3") {
         when time:seconds - turnTime > 2 then {
@@ -1847,10 +1873,16 @@ function GlideGuidance {
     local vel is velocity:surface.
     local vh is vxcl(upv, vel).
     local miss is vxcl(upv, CatchHingeGeo:position + (CatchRailMid*Scale + LandPathOut)*hdg - BoosterCore:position).
-    local tGo is max(0, RadarAlt - LandBurnFloor)/max(50, -verticalSpeed).
+    local burnAlt is LandBurnFloor.
+    local tGo is max(0, RadarAlt - burnAlt)/max(50, -verticalSpeed).
     local fade is 9.805/max(100, airspeed).
     local left is constant:e^(-fade*tGo).
     local zem is miss - vh*((1 - left)/fade + left*GlideBurn).
+    if BoosterKind <> "Block3" {
+        local ahead is BoosterZem(miss, vh, RadarAlt).
+        set zem to ahead[0].
+        set tGo to ahead[1].
+    }
     local lean is GlideGain*zem/(tGo + GlideLead)^2/max(1, GlideLift*ship:q*constant:atmtokpa).
     if lean:mag > tan(GlideMax) set lean to lean:normalized*tan(GlideMax).
     local back is -vel:normalized.
@@ -1898,6 +1930,10 @@ function LandingBurnStart {
     if not BoosterSingleEngines MidGimbMod:doaction("free gimbal", true).
     if not BoosterSingleEngines Mid2GimbMod:doaction("free gimbal", true).
     if not BoosterSingleEngines CtrGimbMod:doaction("free gimbal", true).
+    if BoosterKind <> "Block3" {
+        MidGimbMod:SetField("gimbal limit", 90).
+        CtrGimbMod:SetField("gimbal limit", 100).
+    }
     lock throttle to LandThr*max(LandThrMin,LandingThrottle()).
     if LandFinLimit > 0 SetGridFinAuthority(LandFinLimit).
 
@@ -1949,7 +1985,7 @@ function LandingBurnStart {
 
     hudtext(throttle, 3, 2, 10, white, false).
 
-    when velocity:surface:mag < 360 or ErrorVector:mag < 0.5 * BoosterHeight or LngError < 0 or RadarAlt < 1000 then {
+    when velocity:surface:mag < 360 or BoosterKind <> "Block3" or ErrorVector:mag < 0.5 * BoosterHeight or LngError < 0 or RadarAlt < 1000 then {
         set LandingVector to LandingGuidance().
         lock steering to LandingVector.
         unlock SteeringVector.
@@ -1994,7 +2030,9 @@ function AbortTriggers {
         }
     }
 
-    if (ErrorVector:mag > 4 * BoosterHeight and RadarAlt < 1000) or (ErrorVector:mag > 6 * BoosterHeight and RadarAlt > 1000) and not HSRJet and GfC and not cAbort {
+    local outOfReach is (ErrorVector:mag > 4 * BoosterHeight and RadarAlt < 1000) or (ErrorVector:mag > 6 * BoosterHeight and RadarAlt > 1000) and not HSRJet and GfC and not cAbort.
+    if BoosterKind <> "Block3" set outOfReach to GfC and not cAbort and BoosterFar(RadarAlt).
+    if outOfReach {
         HUDTEXT("Mechazilla out of range..", 10, 2, 20, red, false).
         HUDTEXT("Abort! Landing somewhere else..", 10, 2, 20, red, false).
         set cAbort to true.
@@ -2022,7 +2060,7 @@ function AbortTriggers {
 
 function ArmsTriggers {
     when RadarAlt < 2000 and not (LandSomewhereElse) then {
-        set steeringManager:maxstoppingtime to 1.2.
+        set steeringManager:maxstoppingtime to choose 1.2 if BoosterKind = "Block3" else BoostTurnTime.
         if not (TargetOLM = "false") and TowerExists {
             PollUpdate().
             addons:tr:settarget(landingzone).
@@ -2093,9 +2131,11 @@ function ArmsTriggers {
 }
 
 function EngineShutdownTrigger {
-    when airspeed < MidShutdownSpeed + 4*Scale and (not RSS or time:seconds > LandingBurnTime + 0.6) then {
+    when (airspeed < MidShutdownSpeed + 4*Scale or BoosterKind <> "Block3" and -verticalSpeed < MidShutdownSpeed + 4*Scale) and (not RSS or time:seconds > LandingBurnTime + 0.6) then {
         set MiddleEnginesShutdown to true.
         set MidShutSpeed to airspeed.
+        set LandThr to LandThrLast.
+        if BoosterKind <> "Block3" BoosterSteerLow().
         set ShutdownTime to time:seconds.
 
         if ErrorVector:mag > LandReach * BoosterHeight and GfC and not cAbort {
@@ -2469,7 +2509,8 @@ function LandingGuidance {
     }
     local tiltMax is tan(min(LandTiltMax, LandTiltMin + LandTiltSlope*max(0, RadarAlt))).
     if LandPathOut > 0 {
-        set tiltVec to SideApproachTilt(slideTime, aThr, hdg).
+        if BoosterKind = "Block3" set tiltVec to SideApproachTilt(slideTime, aThr, hdg).
+        else set tiltVec to BoosterTilt(aThr, hdg, RadarAlt).
         set tiltMax to tan(LandPathTilt).
         local flatTilt is FinalTilt(slideTime, aThr, hdg).
         if RadarAlt < LandFlatAlt {
@@ -2559,8 +2600,8 @@ function LandingThrottle {
     if RSS and verticalSpeed > -5 and RadarAlt < LandSoftAlt*Scale set thro to landingRatio * verticalSpeed/(CatchVS*1.5).
     if verticalSpeed > CatchVS*1.5 set thro to minThrottle.
     if thro < 0.24 set thro to 0.24.
-    if thro > 1 {
-        return 1.
+    if thro > LandThrTop {
+        return LandThrTop.
     } else {
         return thro.
     }
@@ -2673,7 +2714,7 @@ FUNCTION SteeringCorrections {
                 set RT3eff to RaptorThrustLive.
             }
             set RTeff to RTeff * LandThr.
-            set RT3eff to RT3eff * LandThr.
+            set RT3eff to RT3eff * LandThrLast.
             if LandingBurnStarted and BoosterSingleEngines {
                 set maxDecel to max((ActiveRC * RTeff / ship:mass) - 9.805, 0.00001).
                 set maxDecel5 to max((min(ActiveRC,5) * RT3eff / ship:mass) - 9.805, 0.00001).
@@ -2694,7 +2735,7 @@ FUNCTION SteeringCorrections {
             }
             else {
                 set maxDecel to max((13 * RTeff / ship:mass) - 9.805, 0.00001).
-                set maxDecel5 to (5 * RT3eff / ship:mass) - 9.805.
+                set maxDecel5 to (BoosterRow("last") * RT3eff / ship:mass) - 9.805.
                 set maxDecel3 to (3 * RT3eff / ship:mass) - 9.805.
             }
 
@@ -2702,7 +2743,7 @@ FUNCTION SteeringCorrections {
 
             if defined maxDecel5 {
                 if LandingBurnStarted {
-                    set MidShutdownSpeed to min(max(50, sqrt(max(10, (2*RadarAlt - (airspeed^2)/maxDecel + (12^2)/(maxDecel5*0.75)  - (12^2)/(maxDecel3*0.7)) / (1/(maxDecel5*0.75) - 1/maxDecel) ))) , 150).
+                    set MidShutdownSpeed to min(max(50, sqrt(max(10, (2*RadarAlt - (airspeed^2)/maxDecel + (12^2)/(maxDecel5*0.75)  - (12^2)/(maxDecel3*0.7)) / (1/(maxDecel5*0.75) - 1/maxDecel) ))) , MidTop).
                     set stopTime3 to 12 / (maxDecel3*0.7).
                     set stopTime5 to (MidShutdownSpeed-12) / (maxDecel5*0.75).
                     set stopTime13 to (airspeed - MidShutdownSpeed) / maxDecel.
@@ -2716,7 +2757,7 @@ FUNCTION SteeringCorrections {
 
                     set TotalstopDist to stopDist3 + stopDist5 + stopDist13.
                 } else {
-                    set MidShutdownSpeed to min(sqrt(max(10, (2*RadarAlt - (airspeed^2)/maxDecel + (12^2)/(maxDecel5*0.75)  - (12^2)/(maxDecel3*0.7)) / (1/(maxDecel5*0.75) - 1/maxDecel) )) , 150).
+                    set MidShutdownSpeed to min(sqrt(max(10, (2*RadarAlt - (airspeed^2)/maxDecel + (12^2)/(maxDecel5*0.75)  - (12^2)/(maxDecel3*0.7)) / (1/(maxDecel5*0.75) - 1/maxDecel) )) , MidTop).
                     set stopTime3 to 12 / (maxDecel3*0.65).
                     set stopTime5 to 112 / (maxDecel5*0.7).
                     set stopTime13 to (airspeed - 124) / maxDecel.
@@ -2733,6 +2774,7 @@ FUNCTION SteeringCorrections {
 
                 if not MiddleEnginesShutdown and not downToThree {
                     set ReqDecel to (max(MidShutdownSpeed,airspeed)^2 - MidShutdownSpeed^2)/(2*(max(0.1, RadarAlt - (TargetMidShutdown+stopDist3+stopDist5)/2))) - DragDecel.
+                    if BoosterKind <> "Block3" set ReqDecel to BoosterBrake(RadarAlt) - DragDecel.
                     set landingRatio to max(0,  ReqDecel / (maxDecel  * cos(vang(-velocity:surface, up:vector)))) + 0.02.
                 }
                 else if not downToThree {
@@ -2809,6 +2851,7 @@ FUNCTION SteeringCorrections {
 
         if not LandingBurnStarted {
             set LandingBurnAlt to min(max(LandBurnFloor + airspeed*IgnitionTime, max(TotalstopDist, TargetMidShutdown)*cos(vang(-velocity:surface, up:vector)) + airspeed*IgnitionTime) , 7000).
+            if BoosterKind <> "Block3" set LandingBurnAlt to BoosterBurnAlt().
         }
 
         if altitude < 30000 and not (RSS) or altitude < 50000 and RSS {
@@ -3089,9 +3132,15 @@ function EngineMode {
     return "".
 }
 
-function MoreEngines { BoosterEngines[0]:getmodule("ModuleSEPEngineSwitch"):doaction("previous engine mode", true). }
+function MoreEngines {
+    if BoosterKind <> "Block3" { EnginesMany(BoosterEngines[0], EngineModes[EngineMode()]). return. }
+    BoosterEngines[0]:getmodule("ModuleSEPEngineSwitch"):doaction("previous engine mode", true).
+}
 
-function FewerEngines { BoosterEngines[0]:getmodule("ModuleSEPEngineSwitch"):doaction("next engine mode", true). }
+function FewerEngines {
+    if BoosterKind <> "Block3" { EnginesFew(BoosterEngines[0], EngineModes[EngineMode()]). return. }
+    BoosterEngines[0]:getmodule("ModuleSEPEngineSwitch"):doaction("next engine mode", true).
+}
 
 function SetVents {
     parameter actionName.

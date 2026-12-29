@@ -22,7 +22,7 @@ Modified by FantomasicPlay between September and December 2026: ascent, boostbac
 Copyright (c) 2026 FantomasicPlay. Licensed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/):
 
 - `Ships/Script/shipentry.ks`, `Ships/Script/shipland.ks`, `Ships/Script/shipdock.ks`, `Ships/Script/shipwin.ks`
-- `Ships/Script/lib/ships.ks`, `Ships/Script/lib/plan.ks`, `Ships/Script/lib/man.ks`, `Ships/Script/lib/win.ks`
+- `Ships/Script/lib/ships.ks`, `Ships/Script/lib/plan.ks`, `Ships/Script/lib/man.ks`, `Ships/Script/lib/win.ks`, `Ships/Script/lib/boosters.ks`
 - `Ships/Script/starship_win/`
 - `overlay/`, except the images listed above and `overlay/ui/img/earth.png`
 - `plugins/`
