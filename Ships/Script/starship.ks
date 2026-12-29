@@ -6283,7 +6283,7 @@ function Launch {
             set message2:text to "<b>Expected Engine Count:</b>    33".
             set message3:text to "<b>Engine throttle:     </b>" + round(throttle * 100) + "%".
 
-            if OLM:getmodulebyindex(Plumemod):hasevent("activate engine") {
+            if PadB and OLM:getmodulebyindex(Plumemod):hasevent("activate engine") {
                 OLM:getmodulebyindex(Plumemod):doevent("activate engine").
             }
             wait 1.5.
@@ -6707,7 +6707,7 @@ function Launch {
                 lock steering to LaunchSteering().
                 set steeringManager:rolltorquefactor to 4.
                 wait 0.1.
-                set kuniverse:activevessel to vessel(ship:name).
+                set kuniverse:activevessel to ship.
                 HideEngineToggles(1).
                 set StageSepComplete to true.
                 if RSS {
@@ -6767,14 +6767,14 @@ function Launch {
             set steeringManager:yawpid:kd to 0.5.
             set config:ipu to CPUSPEED.
             when time:seconds > HotStageTime + 1.5 then {
-                set Booster to Vessel("Booster").
+                set Booster to NearestNamed("Booster").
                 for eng in SLEngines {
                     eng:getmodule("ModuleSEPRaptor"):doaction("disable actuate out", true).
                 }
                 set HotstageSwitch to true.
             }
             when time:seconds > HotStageTime + 2 then {
-                KUniverse:forceactive(vessel("Booster")).
+                KUniverse:forceactive(NearestNamed("Booster")).
             }
             when time:seconds > HotStageTime + 3 then {
                 lock steering to LaunchSteering().
@@ -6879,6 +6879,21 @@ function Launch {
         ClearInterfaceAndSteering().
     }
 }.
+
+function NearestNamed {
+    parameter wanted.
+    local best is ship.
+    local bestDist is -1.
+    local nearList is list().
+    list targets in nearList.
+    for tgt in nearList {
+        if tgt:name = wanted and (bestDist < 0 or tgt:distance < bestDist) {
+            set best to tgt.
+            set bestDist to tgt:distance.
+        }
+    }
+    return best.
+}
 
 function LaunchThrottle {
     local thr is 0.
