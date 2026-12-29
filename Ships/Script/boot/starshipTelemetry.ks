@@ -36,7 +36,7 @@ set TestThrust to 0.
 set ShipSubType to "None".
 
 local sTelemetry is GUI(150).
-    set sTelemetry:style:bg to "starship_img/telemetry_bg".
+    set sTelemetry:style:bg to "starship/img/telemetry_bg".
     set sTelemetry:skin:label:textcolor to white.
     set sTelemetry:skin:textfield:textcolor to white.
     set sTelemetry:skin:label:font to "Arial Bold".
@@ -63,7 +63,7 @@ local VersionDisplay is GUI(100).
         set VersionDisplayLabel:text to Scriptversion.
 VersionDisplay:show().
 local scalebutton is ShipAttitude:addbutton("").
-    set scalebutton:style:bg to "starship_img/ship".
+    set scalebutton:style:bg to "starship/img/ship".
     set scalebutton:style:hover:bg to scalebutton:style:normal:bg.
     set scalebutton:style:hover_on:bg to scalebutton:style:normal:bg.
     set scalebutton:style:active:bg to scalebutton:style:normal:bg.
@@ -88,10 +88,10 @@ local sLOXLabel is sLOX:addlabel("<b>LOX  </b>").
     set sLOXLabel:style:wordwrap to false.
 local sLOXBorder is sLOX:addlabel("").
     set sLOXBorder:style:align to "CENTER".
-    set sLOXBorder:style:bg to "starship_img/telemetry_bg".
+    set sLOXBorder:style:bg to "starship/img/telemetry_bg".
 local sLOXSlider is sLOX:addlabel().
     set sLOXSlider:style:align to "CENTER".
-    set sLOXSlider:style:bg to "starship_img/telemetry_fuel".
+    set sLOXSlider:style:bg to "starship/img/telemetry_fuel".
 local sLOXNumber is sLOX:addlabel("100%").
     set sLOXNumber:style:wordwrap to false.
     set sLOXNumber:style:align to "LEFT".
@@ -101,10 +101,10 @@ local sCH4Label is sCH4:addlabel("<b>CH4  </b>").
     set sCH4Label:style:wordwrap to false.
 local sCH4Border is sCH4:addlabel("").
     set sCH4Border:style:align to "CENTER".
-    set sCH4Border:style:bg to "starship_img/telemetry_bg".
+    set sCH4Border:style:bg to "starship/img/telemetry_bg".
 local sCH4Slider is sCH4:addlabel().
     set sCH4Slider:style:align to "CENTER".
-    set sCH4Slider:style:bg to "starship_img/telemetry_fuel".
+    set sCH4Slider:style:bg to "starship/img/telemetry_fuel".
 local sCH4Number is sCH4:addlabel("100%").
     set sCH4Number:style:wordwrap to false.
     set sCH4Number:style:align to "LEFT".
@@ -112,24 +112,24 @@ local sCH4Number is sCH4:addlabel("100%").
 local sThrust is ShipStatus:addlabel("<b>THRUST  </b>").
     set sThrust:style:wordwrap to false.
 local sEngines is ShipRaptors:addlabel().
-    set sEngines:style:bg to "starship_img/ship0".
+    set sEngines:style:bg to "starship/img/ship0".
 set sTelemetry:draggable to false.
 
 
 local ScaleUI is GUI(300).
-    set ScaleUI:style:bg to "starship_img/starship_background".
+    set ScaleUI:style:bg to "starship/img/starship_background".
     set ScaleUI:style:border:h to 10.
     set ScaleUI:style:border:v to 10.
     set ScaleUI:style:padding:v to 0.
     set ScaleUI:style:padding:h to 0.
     set ScaleUI:x to 240.
     set ScaleUI:y to 240.
-    set ScaleUI:skin:button:bg to "starship_img/starship_background".
-    set ScaleUI:skin:button:on:bg to "starship_img/starship_background_light".
-    set ScaleUI:skin:button:hover:bg to "starship_img/starship_background_light".
-    set ScaleUI:skin:button:hover_on:bg to "starship_img/starship_background_light".
-    set ScaleUI:skin:button:active:bg to "starship_img/starship_background_light".
-    set ScaleUI:skin:button:active_on:bg to "starship_img/starship_background_light".
+    set ScaleUI:skin:button:bg to "starship/img/starship_background".
+    set ScaleUI:skin:button:on:bg to "starship/img/starship_background_light".
+    set ScaleUI:skin:button:hover:bg to "starship/img/starship_background_light".
+    set ScaleUI:skin:button:hover_on:bg to "starship/img/starship_background_light".
+    set ScaleUI:skin:button:active:bg to "starship/img/starship_background_light".
+    set ScaleUI:skin:button:active_on:bg to "starship/img/starship_background_light".
     set ScaleUI:skin:button:border:v to 10.
     set ScaleUI:skin:button:border:h to 10.
     set ScaleUI:skin:button:textcolor to white.
@@ -869,9 +869,9 @@ function FindParts {
         set sAltitude:style:textcolor to grey.
         set sSpeed:style:textcolor to grey.
         set sLOXLabel:style:textcolor to grey.
-        set sLOXSlider:style:bg to "starship_img/telemetry_fuel_grey".
+        set sLOXSlider:style:bg to "starship/img/telemetry_fuel_grey".
         set sCH4Label:style:textcolor to grey.
-        set sCH4Slider:style:bg to "starship_img/telemetry_fuel_grey".
+        set sCH4Slider:style:bg to "starship/img/telemetry_fuel_grey".
         set sThrust:style:textcolor to grey.
         set BoosterEngines to SHIP:PARTSNAMED("SEP.23.BOOSTER.CLUSTER").
         set GridFins to SHIP:PARTSNAMED("SEP.23.BOOSTER.GRIDFIN").
@@ -894,7 +894,7 @@ function FindParts {
             }
             sendMessage(processor(volume("Booster")), "ShipDetected").
         }
-        set sTelemetry:style:bg to "starship_img/telemetry_bg_".
+        set sTelemetry:style:bg to "starship/img/telemetry_bg_".
         set missionTimeLabel:text to "".
     } else if ship:partsnamed("SEP.25.BOOSTER.CORE"):length > 0 {
         set Boosterconnected to true.
@@ -902,9 +902,9 @@ function FindParts {
         set sAltitude:style:textcolor to grey.
         set sSpeed:style:textcolor to grey.
         set sLOXLabel:style:textcolor to grey.
-        set sLOXSlider:style:bg to "starship_img/telemetry_fuel_grey".
+        set sLOXSlider:style:bg to "starship/img/telemetry_fuel_grey".
         set sCH4Label:style:textcolor to grey.
-        set sCH4Slider:style:bg to "starship_img/telemetry_fuel_grey".
+        set sCH4Slider:style:bg to "starship/img/telemetry_fuel_grey".
         set sThrust:style:textcolor to grey.
         set BoosterEngines to SHIP:PARTSNAMED("SEP.25.BOOSTER.CLUSTER").
         set GridFins to SHIP:PARTSNAMED("SEP.25.BOOSTER.GRIDFIN").
@@ -927,7 +927,7 @@ function FindParts {
             }
             sendMessage(processor(volume("Booster")), "ShipDetected").
         }
-        set sTelemetry:style:bg to "starship_img/telemetry_bg_".
+        set sTelemetry:style:bg to "starship/img/telemetry_bg_".
         set missionTimeLabel:text to "".
         print(BoosterCore[0]:mass).
     } else if ship:partsnamed("SEP.26.BOOSTER.CORE"):length > 0 {
@@ -936,9 +936,9 @@ function FindParts {
         set sAltitude:style:textcolor to grey.
         set sSpeed:style:textcolor to grey.
         set sLOXLabel:style:textcolor to grey.
-        set sLOXSlider:style:bg to "starship_img/telemetry_fuel_grey".
+        set sLOXSlider:style:bg to "starship/img/telemetry_fuel_grey".
         set sCH4Label:style:textcolor to grey.
-        set sCH4Slider:style:bg to "starship_img/telemetry_fuel_grey".
+        set sCH4Slider:style:bg to "starship/img/telemetry_fuel_grey".
         set sThrust:style:textcolor to grey.
         if SHIP:PARTSNAMED("SEP.26.BOOSTER.CLUSTER"):length > 0 set BoosterEngines to SHIP:PARTSNAMED("SEP.26.BOOSTER.CLUSTER").
         else { 
@@ -965,7 +965,7 @@ function FindParts {
             }
             sendMessage(processor(volume("Booster")), "ShipDetected").
         }
-        set sTelemetry:style:bg to "starship_img/telemetry_bg_".
+        set sTelemetry:style:bg to "starship/img/telemetry_bg_".
         set missionTimeLabel:text to "".
         print(BoosterCore[0]:mass).
     } else if ship:partsnamed("FNB.BL1.BOOSTERLOX"):length > 0 {
@@ -974,9 +974,9 @@ function FindParts {
         set sAltitude:style:textcolor to grey.
         set sSpeed:style:textcolor to grey.
         set sLOXLabel:style:textcolor to grey.
-        set sLOXSlider:style:bg to "starship_img/telemetry_fuel_grey".
+        set sLOXSlider:style:bg to "starship/img/telemetry_fuel_grey".
         set sCH4Label:style:textcolor to grey.
-        set sCH4Slider:style:bg to "starship_img/telemetry_fuel_grey".
+        set sCH4Slider:style:bg to "starship/img/telemetry_fuel_grey".
         set sThrust:style:textcolor to grey.
         if SHIP:PARTSNAMED("FNB.BL1.BOOSTERCLUSTER"):length > 0 set BoosterEngines to SHIP:PARTSNAMED("FNB.BL1.BOOSTERCLUSTER").
         else { 
@@ -1003,7 +1003,7 @@ function FindParts {
             }
             sendMessage(processor(volume("Booster")), "ShipDetected").
         }
-        set sTelemetry:style:bg to "starship_img/telemetry_bg_".
+        set sTelemetry:style:bg to "starship/img/telemetry_bg_".
         set missionTimeLabel:text to "".
         print(BoosterCore[0]:mass).
     } else if ship:partsnamed("FNB.BL3.BOOSTERLOX"):length > 0 {
@@ -1012,9 +1012,9 @@ function FindParts {
         set sAltitude:style:textcolor to grey.
         set sSpeed:style:textcolor to grey.
         set sLOXLabel:style:textcolor to grey.
-        set sLOXSlider:style:bg to "starship_img/telemetry_fuel_grey".
+        set sLOXSlider:style:bg to "starship/img/telemetry_fuel_grey".
         set sCH4Label:style:textcolor to grey.
-        set sCH4Slider:style:bg to "starship_img/telemetry_fuel_grey".
+        set sCH4Slider:style:bg to "starship/img/telemetry_fuel_grey".
         set sThrust:style:textcolor to grey.
         if SHIP:PARTSNAMED("FNB.R3.CLUSTER"):length > 0 set BoosterEngines to SHIP:PARTSNAMED("FNB.R3.CLUSTER").
         else { 
@@ -1041,7 +1041,7 @@ function FindParts {
             }
             sendMessage(processor(volume("Booster")), "ShipDetected").
         }
-        set sTelemetry:style:bg to "starship_img/telemetry_bg_".
+        set sTelemetry:style:bg to "starship/img/telemetry_bg_".
         set missionTimeLabel:text to "".
         print(BoosterCore[0]:mass).
     } else if ship:partsnamed("FNB.BL3.BOOSTER"):length > 0 {
@@ -1050,9 +1050,9 @@ function FindParts {
         set sAltitude:style:textcolor to grey.
         set sSpeed:style:textcolor to grey.
         set sLOXLabel:style:textcolor to grey.
-        set sLOXSlider:style:bg to "starship_img/telemetry_fuel_grey".
+        set sLOXSlider:style:bg to "starship/img/telemetry_fuel_grey".
         set sCH4Label:style:textcolor to grey.
-        set sCH4Slider:style:bg to "starship_img/telemetry_fuel_grey".
+        set sCH4Slider:style:bg to "starship/img/telemetry_fuel_grey".
         set sThrust:style:textcolor to grey.
         if SHIP:PARTSNAMED("FNB.R3.CLUSTER"):length > 0 set BoosterEngines to SHIP:PARTSNAMED("FNB.R3.CLUSTER").
         else { 
@@ -1079,14 +1079,14 @@ function FindParts {
             }
             sendMessage(processor(volume("Booster")), "ShipDetected").
         }
-        set sTelemetry:style:bg to "starship_img/telemetry_bg_".
+        set sTelemetry:style:bg to "starship/img/telemetry_bg_".
         set missionTimeLabel:text to "".
         print(BoosterCore[0]:mass).
     }
     else {
         set Boosterconnected to false.
         if not runningprogram = "LAUNCH" {
-            set sTelemetry:style:bg to "starship_img/telemetry_bg".
+            set sTelemetry:style:bg to "starship/img/telemetry_bg".
         }
 
     }
@@ -1202,7 +1202,7 @@ when not Boosterconnected then {
     set sLOX:style:textcolor to white.
     set sCH4:style:textcolor to white.
     set sThrust:style:textcolor to white.
-    when not BoosterExists() then set sTelemetry:style:bg to "starship_img/telemetry_bg".
+    when not BoosterExists() then set sTelemetry:style:bg to "starship/img/telemetry_bg".
 }
 
 
@@ -1307,13 +1307,13 @@ function updateTelemetry {
             if vAng(facing:forevector, vxcl(up:vector, velocity:surface)) < 90 set currentPitch to vAng(facing:forevector,up:vector).
             else set currentPitch to 360-vAng(facing:forevector,up:vector).
             if round(currentPitch) = 360 set currentPitch to 0.
-            set scalebutton:style:bg to "starship_img/ShipStackAttitude/Block2/"+round(abs(currentPitch)):tostring.
+            set scalebutton:style:bg to "starship/img/ShipStackAttitude/Block2/"+round(abs(currentPitch)):tostring.
         }
         else {
             if vAng(facing:forevector, vxcl(up:vector, velocity:surface)) < 90 set currentPitch to 360-vang(facing:forevector,up:vector).
             else set currentPitch to vang(facing:forevector,up:vector).
             if round(currentPitch) = 360 set currentPitch to 0.
-            set scalebutton:style:bg to "starship_img/ShipAttitude/Block2/"+round(currentPitch):tostring.
+            set scalebutton:style:bg to "starship/img/ShipAttitude/Block2/"+round(currentPitch):tostring.
         }
     } 
     else {
@@ -1321,13 +1321,13 @@ function updateTelemetry {
             if vAng(facing:forevector, vxcl(up:vector, velocity:surface)) < 90 set currentPitch to vAng(facing:forevector,up:vector).
             else set currentPitch to 360-vAng(facing:forevector,up:vector).
             if round(currentPitch) = 360 set currentPitch to 0.
-            set scalebutton:style:bg to "starship_img/ShipStackAttitude/"+round(abs(currentPitch)):tostring.
+            set scalebutton:style:bg to "starship/img/ShipStackAttitude/"+round(abs(currentPitch)):tostring.
         }
         else {
             if vAng(facing:forevector, vxcl(up:vector, velocity:surface)) < 90 set currentPitch to 360-vang(facing:forevector,up:vector).
             else set currentPitch to vang(facing:forevector,up:vector).
             if round(currentPitch) = 360 set currentPitch to 0.
-            set scalebutton:style:bg to "starship_img/ShipAttitude/"+round(currentPitch):tostring.
+            set scalebutton:style:bg to "starship/img/ShipAttitude/"+round(currentPitch):tostring.
         }
     }
 
@@ -1417,8 +1417,8 @@ function updateTelemetry {
             if eng:thrust > 10 set engCount to engCount + engCountVar.
         set engCountVar to engCountVar*2.
     }
-    set picPath to "starship_img/EngPic" + VACEngines:length + "Vac/" + engCount:tostring.
-    if  ShipType:contains("SN") set picPath to "starship_img/EngPic0Vac/" + engCount:tostring.
+    set picPath to "starship/img/EngPic" + VACEngines:length + "Vac/" + engCount:tostring.
+    if  ShipType:contains("SN") set picPath to "starship/img/EngPic0Vac/" + engCount:tostring.
     set sEngines:style:bg to picPath.
 
 

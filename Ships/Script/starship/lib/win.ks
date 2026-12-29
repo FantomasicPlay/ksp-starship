@@ -13,7 +13,7 @@ function SwBg {
     if SW["img"]:haskey(key) and SW["img"][key] = img { return. }
     set SW["img"][key] to img.
     if img = "" { set w:style:bg to "". }
-    else { set w:style:bg to "starship_win/" + img. }
+    else { set w:style:bg to "starship/win/" + img. }
 }
 
 function SwLabel {
@@ -33,7 +33,7 @@ function SwPic {
     set w:style:width to wd.
     set w:style:height to ht.
     set w:style:margin:top to top.
-    if img <> "" { set w:style:bg to "starship_win/" + img. }
+    if img <> "" { set w:style:bg to "starship/win/" + img. }
     return w.
 }
 
@@ -43,14 +43,14 @@ function SwLook {
     set SW["img"][key] to a + col.
     if colh = "" { set colh to col. }
     local s is w:style.
-    set s:bg to "starship_win/" + a.
-    set s:focused:bg to "starship_win/" + a.
-    set s:hover:bg to "starship_win/" + b.
-    set s:active:bg to "starship_win/" + c.
-    set s:on:bg to "starship_win/" + c.
-    set s:hover_on:bg to "starship_win/" + c.
-    set s:active_on:bg to "starship_win/" + c.
-    set s:focused_on:bg to "starship_win/" + c.
+    set s:bg to "starship/win/" + a.
+    set s:focused:bg to "starship/win/" + a.
+    set s:hover:bg to "starship/win/" + b.
+    set s:active:bg to "starship/win/" + c.
+    set s:on:bg to "starship/win/" + c.
+    set s:hover_on:bg to "starship/win/" + c.
+    set s:active_on:bg to "starship/win/" + c.
+    set s:focused_on:bg to "starship/win/" + c.
     set s:textcolor to SwC[col].
     set s:focused:textcolor to SwC[col].
     set s:hover:textcolor to SwC[colh].
@@ -78,7 +78,7 @@ function SwButton {
 
 function SwSkin {
     parameter w.
-    set w:style:bg to "starship_win/window_bg".
+    set w:style:bg to "starship/win/window_bg".
     set w:style:border:h to 10.
     set w:style:border:v to 10.
     set w:style:padding:h to 0.

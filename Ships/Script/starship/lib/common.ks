@@ -20,7 +20,7 @@ function LogPlace {
 
 function MessageLamp {
     parameter lamp.
-    if defined message32 { set icon32:style:bg to "starship_img/starship_signal_" + lamp. }
+    if defined message32 { set icon32:style:bg to "starship/img/starship_signal_" + lamp. }
 }
 
 function sendMessage {

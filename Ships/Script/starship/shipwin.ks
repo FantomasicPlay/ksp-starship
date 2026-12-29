@@ -28,7 +28,7 @@ function SwStep {
     rw:addspacing(6).
     local f is SwLabel(rw, "", wf, 27, 16, "text", "center").
     set f:style:margin:top to top.
-    set f:style:bg to "starship_win/field_normal".
+    set f:style:bg to "starship/win/field_normal".
     set f:style:border:h to 6.
     set f:style:border:v to 6.
     rw:addspacing(6).
@@ -139,7 +139,7 @@ function SwBuild {
     set w:x to px.
     set w:y to py.
     SwSkin(w).
-    set w:skin:popupwindow:bg to "starship_win/field_normal".
+    set w:skin:popupwindow:bg to "starship/win/field_normal".
     set w:skin:popupwindow:border:h to 6.
     set w:skin:popupwindow:border:v to 6.
     set w:skin:popupmenuitem:fontsize to 16.
@@ -148,7 +148,7 @@ function SwBuild {
     local rail is root:addvlayout().
     set rail:style:width to 104.
     set rail:style:height to 340.
-    set rail:style:bg to "starship_win/rail_bg".
+    set rail:style:bg to "starship/win/rail_bg".
     set rail:style:border:h to 10.
     set rail:style:border:v to 10.
     rail:addspacing(4).
@@ -433,7 +433,7 @@ function SwBuildEngines {
     set bay:style:width to 200.
     set bay:style:height to 98.
     set bay:style:margin:top to 54.
-    set bay:style:bg to "starship_win/engine_bay".
+    set bay:style:bg to "starship/win/engine_bay".
     bay:addspacing(20).
     local a is bay:addhlayout().
     set a:style:height to 26.
@@ -1190,7 +1190,7 @@ function SwTickShip {
         local n is "" + round(max(0, min(180, attpitch))).
         if not SW["img"]:haskey("att") or SW["img"]["att"] <> n {
             set SW["img"]["att"] to n.
-            set SW["att"]:style:bg to "starship_img/ShipAttitude/" + n.
+            set SW["att"]:style:bg to "starship/img/ShipAttitude/" + n.
         }
     }
 }
