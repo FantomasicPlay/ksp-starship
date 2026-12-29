@@ -140,6 +140,14 @@ else {
         list(72075.021, 6528.19, -1.166, 11.1177, 1665.6, 171.151, 74.862, 19.639, 0.02231, 65.51, -0.03201, -0.1031, 9.974, -0, -0, 0.01676, 120.1, 0.2323, -0.1257, -117.8, -0, -0),
         list(63438.438, 5739.34, -1.1711, 32.8374, 1332.57, 181.649, 74.741, 19.572, 0.01235, 6.757, -0.004866, -0.05545, 52.79, -0, -0, 0.004519, 50.86, 0.007152, -0.1225, -163.3, -0, -0)).
 }
+local SEROW is ShipNumbers().
+if SEROW["ecd"] <> 1 {
+    from { local i is 0. } until i >= SECD:length step { set i to i + 1. } do {
+        set SECD[i] to SECD[i] * SEROW["ecd"].
+        set SECL[i] to SECL[i] * SEROW["ecl"].
+    }
+    from { local i is 0. } until i >= SESD:length step { set i to i + 1. } do { set SESL[i] to SESL[i] * SEROW["ecl"]. }
+}
 local seIdx is 0.
 local seRow is list().
 global seA is 0.

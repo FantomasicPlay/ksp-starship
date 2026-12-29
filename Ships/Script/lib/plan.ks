@@ -5,8 +5,9 @@ local planPage is 0.
 function PlanKnown { return body:atm:exists and body:radius > 1400000. }
 
 function PlanKey {
-    if body:radius > 5000000 { return "PlanUseReal". }
-    return "PlanUseQuarter".
+    local tail0 is choose "" if ShipKind() = "Block3" else ShipKind().
+    if body:radius > 5000000 { return "PlanUseReal" + tail0. }
+    return "PlanUseQuarter" + tail0.
 }
 
 function PlanBook {

@@ -6,6 +6,9 @@ for libName in list("common", "tower", "ships", "plan", "man", "win") {
     }
     runoncepath("1:/lib/" + libName + ".ks").
 }
+set ShipSide to ShipNumbers()["side"].
+set ShipPins to ShipNumbers()["pins"].
+set ShipOut to ShipNumbers()["out"].
 unlock steering.
 
 clearguis().
@@ -558,44 +561,44 @@ function FindParts {
     function TreeWalking {
         parameter StartPart.
         for x in StartPart:children {
-            if not x:name:contains("SEP.26.BOOSTER.CORE") and not (x:name:contains("DOCKING.HARDWARE") and StartPart:name:contains("DOCKING.HARDWARE")) {
-                if x:name:contains("SEP.26.R3.SL.C") and (x:parent:name:contains("SHIP") or x:parent:name:contains("LOX")) {
+            if not x:name:contains("BOOSTER.CORE") and not x:name:contains("BOOSTER.HSR") and not (x:name:contains("DOCKING.HARDWARE") and StartPart:name:contains("DOCKING.HARDWARE")) {
+                if x:name:matchespattern(PartSea) and (x:parent:name:contains("SHIP") or x:parent:name:contains("LOX")) {
                     set SL to true.
                     set SLcount to SLcount + 1.
                 }
-                else if x:name:contains("SEP.26.R3.VAC") {
+                else if x:name:matchespattern(PartVac) {
                     set Vac to true.
                     set Vaccount to Vaccount + 1.
                 }
-                else if x:name:contains("SEP.26.SHIP.AFT.LEFT") {
+                else if x:name:contains("SHIP.AFT.LEFT") {
                     set ALflap to x.
                 }
-                else if x:name:contains("SEP.26.SHIP.AFT.RIGHT") {
+                else if x:name:contains("SHIP.AFT.RIGHT") {
                     set ARflap to x.
                 }
-                else if x:name:contains("SEP.26.SHIP.FWD.LEFT") {
+                else if x:name:contains("SHIP.FWD.LEFT") {
                     set FLflap to x.
                 }
-                else if x:name:contains("SEP.26.SHIP.FWD.RIGHT") {
+                else if x:name:contains("SHIP.FWD.RIGHT") {
                     set FRflap to x.
                 }
-                else if x:name:contains("SEP.26.SHIP.PEZ") and not x:name:contains("EXP") {
+                else if x:name:contains("SHIP.PEZ") and not x:name:contains("EXP") {
                     set Nose to x.
                     set HeaderTank to x.
                     set MaxCargoToOrbit to 100000/(Scale^0.5).
-                    set ShipType to "Block3PEZ".
+                    set ShipType to ShipKind() + "PEZ".
                     set Nose:getmodule("kOSProcessor"):volume:name to "watchdog".
                 }
-                else if x:name:contains("SEP.26.SHIP.CARGO") and not x:name:contains("EXP") {
+                else if x:name:contains("SHIP.CARGO") and not x:name:contains("EXP") {
                     set Nose to x.
                     set HeaderTank to x.
                     set MaxCargoToOrbit to 100000/(Scale^0.5).
-                    set ShipType to "Block3Cargo".
+                    set ShipType to ShipKind() + "Cargo".
                     set Nose:getmodule("kOSProcessor"):volume:name to "watchdog".
                 }
-                else if x:name:contains("SEP.26.SHIP.NOSECONE") and not x:name:contains("SEP.26.SHIP.NOSECONE.EXP") {
+                else if x:name:contains("SHIP.NOSECONE") and not x:name:contains("SHIP.NOSECONE.EXP") {
                     set Nose to x.
-                    set ShipType to "Block3".
+                    set ShipType to ShipKind().
                     set Nose:getmodule("kOSProcessor"):volume:name to "watchdog".
                 }
                 else {
@@ -620,8 +623,8 @@ function FindParts {
         set SL2 to false.
         set SL3 to false.
         for x in Tank:children {
-            if x:parent:name:contains("SEP.26.SHIP.CORE") {
-                if x:name:contains("SEP.26.R3.SL.C") {
+            if x:parent:name:contains("SHIP.CORE") {
+                if x:name:matchespattern(PartSea) {
                     set partPos to x:position - Tank:position.
                     set compPos to Tank:facing:topvector.
                     if vAng(partPos, compPos) < 89 {
@@ -668,8 +671,8 @@ function FindParts {
         set Vac2 to false.
         set Vac3 to false.
         for x in Tank:children {
-            if x:parent:name:contains("SEP.26.SHIP.CORE") {
-                if x:name:contains("SEP.26.R3.VAC") {
+            if x:parent:name:contains("SHIP.CORE") {
+                if x:name:matchespattern(PartVac) {
                     set partPos to x:position - Tank:position.
                     set compPos to -Tank:facing:topvector.
                     if vAng(partPos, compPos) < 89 {
@@ -713,8 +716,8 @@ function FindParts {
         set Vac5 to false.
         set Vac6 to false.
         for x in Tank:children {
-            if x:parent:name:contains("SEP.26.SHIP.CORE") {
-                if x:name:contains("SEP.26.R3.VAC") {
+            if x:parent:name:contains("SHIP.CORE") {
+                if x:name:matchespattern(PartVac) {
                     set partPos to vxcl(Tank:facing:forevector,x:position - Tank:position).
                     set compPos to -Tank:facing:starvector.
                     if vAng(partPos, compPos) < 10 {
@@ -811,18 +814,19 @@ function FindParts {
     if FLflap = "false" and FRflap = "false" set AFTONLY to true.
     print "Aft Flaps only: "+AFTONLY.
 
-    if ship:partsnamed("SEP.26.BOOSTER.CORE"):length > 0 {
+    if ship:partsnamedpattern("BOOSTER[.]CORE"):length > 0 {
         set Boosterconnected to true.
-        if SHIP:PARTSNAMED("SEP.26.BOOSTER.CLUSTER"):length > 0 set BoosterEngines to SHIP:PARTSNAMED("SEP.26.BOOSTER.CLUSTER").
+        if ship:partsnamedpattern("BOOSTER[.]CLUSTER"):length > 0 set BoosterEngines to ship:partsnamedpattern("BOOSTER[.]CLUSTER").
         else {
-            set BoosterEngines to SHIP:PARTSNAMED("SEP.26.BOOSTER.CORE").
+            set BoosterEngines to ship:partsnamedpattern("BOOSTER[.]CORE").
             set BoosterSingleEngines to true.
         }
-        set GridFins to SHIP:PARTSNAMED("SEP.26.BOOSTER.GRIDFIN").
-        set HSR to SHIP:PARTSNAMED("SEP.26.BOOSTER.CORE").
-        set BoosterCore to SHIP:PARTSNAMED("SEP.26.BOOSTER.CORE").
-        set bLOXTank to SHIP:PARTSNAMED("SEP.26.BOOSTER.CORE").
-        set bCH4Tank to SHIP:PARTSNAMED("SEP.26.BOOSTER.CORE").
+        set GridFins to ship:partsnamedpattern("BOOSTER[.]GRIDFIN").
+        set HSR to ship:partsnamedpattern("BOOSTER[.]HSR").
+        if HSR:length = 0 { set HSR to ship:partsnamedpattern("BOOSTER[.]CORE"). }
+        set BoosterCore to ship:partsnamedpattern("BOOSTER[.]CORE").
+        set bLOXTank to ship:partsnamedpattern("BOOSTER[.]CORE").
+        set bCH4Tank to ship:partsnamedpattern("BOOSTER[.]CORE").
         if BoosterCore:length > 0 {
             set BoosterCore[0]:getmodule("kOSProcessor"):volume:name to "Booster".
             if round(BoosterCore[0]:drymass) = 55 and not (RSS) or round(BoosterCore[0]:drymass) = 80 and RSS {
@@ -841,7 +845,7 @@ function FindParts {
     }
 
     if Boosterconnected and not Hotstaging and not bEngSet {
-        if BoosterEngines[0]:children:length > 1 and (BoosterEngines[0]:children[0]:name:contains("SEP.26.R3.SL.C") or BoosterEngines[0]:children[0]:name:contains("SEP.26.R3.SL.B") or BoosterEngines[0]:children[1]:name:contains("SEP.26.R3.SL.C") or BoosterEngines[0]:children[1]:name:contains("SEP.26.R3.SL.B") or BoosterEngines[0]:children[0]:title:contains("Nagata"))  {
+        if BoosterEngines[0]:children:length > 1 and (BoosterEngines[0]:children[0]:name:matchespattern(PartBoost) or BoosterEngines[0]:children[1]:name:matchespattern(PartBoost) or BoosterEngines[0]:children[0]:title:contains("Nagata"))  {
             set BoosterSingleEngines to true.
             set BoosterSingleEnginesRB to list().
             set BoosterSingleEnginesRC to list().
@@ -4606,17 +4610,17 @@ set launchbutton:ontoggle to {
                             else if not (TargetShip = 0) {
                                 if RSS {
                                     set LaunchTimeSpanInSeconds to 510.
-                                    set LaunchTimeSpanInSeconds to 460.
+                                    if ShipKind() = "Block3" { set LaunchTimeSpanInSeconds to 460. }
                                     set LaunchDistance to 1450000.
                                 }
                                 else if KSRSS {
                                     set LaunchTimeSpanInSeconds to 300.
-                                    set LaunchTimeSpanInSeconds to 270.
+                                    if ShipKind() = "Block3" { set LaunchTimeSpanInSeconds to 270. }
                                     set LaunchDistance to 700000.
                                 }
                                 else {
                                     set LaunchTimeSpanInSeconds to 275.
-                                    set LaunchTimeSpanInSeconds to 250.
+                                    if ShipKind() = "Block3" { set LaunchTimeSpanInSeconds to 250. }
                                     set LaunchDistance to 200000.
                                 }
                                 set target to TargetShip.
@@ -5752,28 +5756,10 @@ if addons:tr:available and not startup {
         else {
             HideEngineToggles(0).
         }
-        if ShipType = "Block3PEZ" and ship:partsnamed("SEP.26.SHIP.PEZ"):length > 0 {
+        if ShipType:contains("PEZ") or ShipType:contains("Cargo") {
             set cargo1text:text to "Closed".
             cargobutton:show().
-            set Watchdog to SHIP:PARTSNAMED("SEP.26.SHIP.PEZ").
-            if Watchdog:length = 0 {
-                set Watchdog to SHIP:PARTSNAMED(("SEP.26.SHIP.PEZ (" + ship:name + ")"))[0]:getmodule("kOSProcessor").
-            }
-            else {
-                set Watchdog to Watchdog[0]:getmodule("kOSProcessor").
-            }
-            Watchdog:activate().
-        }
-        if ShipType = "Block3Cargo" and ship:partsnamed("SEP.26.SHIP.Cargo"):length > 0 {
-            set cargo1text:text to "Closed".
-            cargobutton:show().
-            set Watchdog to SHIP:PARTSNAMED("SEP.26.SHIP.Cargo").
-            if Watchdog:length = 0 {
-                set Watchdog to SHIP:PARTSNAMED(("SEP.26.SHIP.Cargo (" + ship:name + ")"))[0]:getmodule("kOSProcessor").
-            }
-            else {
-                set Watchdog to Watchdog[0]:getmodule("kOSProcessor").
-            }
+            set Watchdog to Nose:getmodule("kOSProcessor").
             Watchdog:activate().
         }
         SetShipBGPage().
@@ -6464,7 +6450,7 @@ function Launch {
             else {
                 OLM:getmodule("LaunchClamp"):DoEvent("release clamp").
             }
-            if SHIP:PARTSNAMED("SEP.26.BOOSTER.CLUSTER"):length > 0 {
+            if ship:partsnamedpattern("BOOSTER[.]CLUSTER"):length > 0 {
                 if BoosterEngines[0]:getmodule("ModuleDockingNode"):hasevent("undock") {
                     BoosterEngines[0]:getmodule("ModuleDockingNode"):doevent("undock").
                 }
@@ -6577,7 +6563,7 @@ function Launch {
                 set SteeringManager:ROLLCONTROLANGLERANGE to 14.
                 if kuniverse:timewarp:warp > 2 set kuniverse:timewarp:warp to 2.
                 if kuniverse:timewarp:warp > 0 set kuniverse:timewarp:warp to 0.
-                set LaunchRollVector to -up:vector.
+                if ShipSide <> 0 { set LaunchRollVector to ShipSide * up:vector. }
                 if HSRJet {
                     sendMessage(processor(volume("Booster")), "HSRJet").
                 }
@@ -6586,7 +6572,7 @@ function Launch {
                 }
             }
             when apoapsis > BoosterAp and not AbortLaunchInProgress then {
-                set LaunchRollVector to -up:vector.
+                if ShipSide <> 0 { set LaunchRollVector to ShipSide * up:vector. }
                 set config:ipu to 2000.
                 set steeringManager:rolltorquefactor to 5.
                 set Hotstaging to true.
@@ -6685,9 +6671,12 @@ function Launch {
                 if IFT1SEI lock throttle to 0.
                 ReadTanks().
                 if defined HSR {
+                    if ShipKind() = "Block1" { HSR[0]:getmodule("ModuleDockingNode"):doaction("undock node", true). }
                     HSR[0]:getmodule("ModuleDecouple"):doaction("Decouple", true).
                 }
+                if ShipKind() = "Block1" { Tank:getmodule("ModuleDockingNode"):doaction("undock node", true). }
                 wait 0.1.
+                if ShipKind() = "Block1" and Tank:getmodule("ModuleDockingNode"):hasaction("undock node") { Tank:getmodule("ModuleDockingNode"):doaction("undock node", true). }
                 for eng in SLEngines {
                     eng:getmodule("ModuleSEPRaptor"):doaction("enable actuate out", true).
                     eng:getmodule("ModuleGimbal"):SetField("gimbal limit", 100).
@@ -9596,6 +9585,10 @@ function OwnPick {
     if best < 1e8 {
         set OwnSpot to OwnTower:geoposition.
         if cape { set OwnSpot to want. }
+        if not ShipPins {
+            set OwnSpot to latlng(OwnSpot:lat - 0.014, OwnSpot:lng + 0.235).
+            set OwnSea to true.
+        }
         return true.
     }
     set OwnSea to landingzone:terrainheight < 0.
@@ -9800,7 +9793,7 @@ function InsOut {
             local md is SLEngines[i]:getmodule("ModuleSEPRaptor").
             if out {
                 if md:hasaction("enable actuate out") { md:doaction("enable actuate out", true). }
-                if i = InsEng and md:hasfield("actuate limit") { md:setfield("actuate limit", 100 * vang(InsPush(), facing:forevector) / 11). }
+                if i = InsEng and md:hasfield("actuate limit") { md:setfield("actuate limit", 100 * vang(InsPush(), facing:forevector) / ShipOut). }
             }
             else {
                 if md:hasaction("disable actuate out") { md:doaction("disable actuate out", true). }
@@ -11807,7 +11800,7 @@ function PerformBurn {
             set OffsetAngle to vang(ship:position - SLEngines[DeOrbitEngNr]:position, facing:forevector).
             lock BVec to nextnode:burnvector * AngleAxis(OffsetAngle, up:vector).
             if SLEngines[DeOrbitEngNr]:hassuffix("activate") SLEngines[DeOrbitEngNr]:getmodule("ModuleSEPRaptor"):doaction("enable actuate out", true).
-            if SLEngines[DeOrbitEngNr]:hassuffix("activate") SLEngines[DeOrbitEngNr]:getmodule("ModuleSEPRaptor"):setfield("actuate limit", 100 * OffsetAngle / 11).
+            if SLEngines[DeOrbitEngNr]:hassuffix("activate") SLEngines[DeOrbitEngNr]:getmodule("ModuleSEPRaptor"):setfield("actuate limit", 100 * OffsetAngle / ShipOut).
             if DeOrbitEngNr = 0 set DeOrbitRoll to 0.
             else if DeOrbitEngNr = 1 set DeOrbitRoll to -120.
             else if DeOrbitEngNr = 2 set DeOrbitRoll to 120.

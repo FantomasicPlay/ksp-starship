@@ -2,7 +2,7 @@
 
 global ManKind is "ap".
 global ManMate is 0.
-global ManNames is lexicon("ap", "Circularize at Ap", "pe", "Circularize at Pe", "plane", "Match planes", "node", "Execute node").
+global ManNames is lexicon("ap", "Circularize at Ap", "pe", "Circularize at Pe", "plane", "Match planes", "node", "Execute node", "dock", "Dock").
 
 function ManGoal {
     if not hastarget { return 0. }
