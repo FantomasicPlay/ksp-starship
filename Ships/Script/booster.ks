@@ -2677,10 +2677,10 @@ FUNCTION SteeringCorrections {
         if not addons:tr:hastarget {
             ADDONS:TR:SETTARGET(landingzone).
         }
-        if altitude > LandingBurnAlt * 2 and KUniverse:activevessel = vessel(ship:name) and not cAbort {
+        if altitude > LandingBurnAlt * 2 and KUniverse:activevessel = ship and not cAbort {
             set ApproachVector to vxcl(up:vector, landingzone:position - ship:position):normalized.
         }
-        else if altitude > LandingBurnAlt * 2 and KUniverse:activevessel = vessel(ship:name) and cAbort {
+        else if altitude > LandingBurnAlt * 2 and KUniverse:activevessel = ship and cAbort {
             set ApproachVector to vxcl(up:vector, landingzone:position + ship:position):normalized.
         }
         if addons:tr:hasimpact {
@@ -3089,9 +3089,9 @@ function CheckFuel {
 }
 
 function SetBoosterActive {
-    if KUniverse:activevessel = vessel("Booster") {}
+    if KUniverse:activevessel = ship {}
     else if time:seconds > lastVesselChange + 2 {
-        if not (vessel("Booster"):isdead) {
+        if not ship:isdead {
             if RSS {
                 SetLoadDistances(1650000).
             }
@@ -3102,7 +3102,7 @@ function SetBoosterActive {
                 SetLoadDistances(350000).
             }
             HUDTEXT("Setting focus to Booster..", 3, 2, 20, yellow, false).
-            KUniverse:forceactive(vessel("Booster")).
+            KUniverse:forceactive(ship).
             set lastVesselChange to time:seconds.
         }
     }
